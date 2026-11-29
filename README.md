@@ -56,15 +56,18 @@ Depuis la version locale courante, Genumi sait aussi :
 - dériver des polynômes simples, par exemple `dérivée de 3x^2+2x+1` ;
 - calculer la masse molaire d'une formule chimique avec les 118 éléments, par exemple `masse molaire de Ca(OH)2` ;
 - mieux retrouver une fiche quand la question est au pluriel ;
-- garder le sujet d'une définition en mémoire de session : après `c'est quoi un atome ?`, la question `et sa structure ?` relit la fiche atome.
+- garder le sujet d'une définition en mémoire de session : après `c'est quoi un atome ?`, la question `et sa structure ?` relit la fiche atome ;
+- mode cours : `cours de maths` liste les chapitres, `cours de maths : calcul littéral` ouvre le chapitre, `génère 3 exercices de physique` produit des exercices avec solutions ;
+- probabilités conditionnelles (`P(A)=0.4, P(B)=0.5, P(A et B)=0.2 ... A sachant B`), intégrales de polynômes degré ≤ 2, problèmes d'évaluation type remise/TVA ;
+- dictionnaire FR-EN élargi (`kb/dict_fr_en_extra.tsv`, 439 paires au total).
 
-La base embarquée dépasse maintenant 2 Mo de stockage : `Genumi_visible.nwa` ≈ 2 096 768 o et `Genumi_invisible.nwa` ≈ 2 095 560 o (sous la limite de 2,5 Mo), avec `bss` = 82 219 o, donc sous les ~130 ko de RAM réservés aux applications tierces sur N0120.
+La base embarquée dépasse toujours 2 Mo de stockage : `Genumi_visible.nwa` = **2 129 800 o**, `Genumi_invisible.nwa` = **2 128 584 o** (sous 2,5 Mo). Image device `nwa-bin` = **1 684 096 o** (< plafond flash 2 031 616 o), `bss` = **82 268 o** (< ~130 ko RAM app N0120).
 
 Tests moteurs sur PC hôte :
 
 ```sh
-gcc -std=gnu99 -O0 -DHOST=1 -Isrc tests/test_tutor.c src/engine.c src/kb.c src/dict.c src/tutor.c -o test_tutor
-./test_tutor
+gcc -std=gnu99 -O0 -DHOST=1 -Isrc tests/test_tutor.c src/engine.c src/kb.c src/dict.c src/tutor.c src/courses.c src/advanced.c -o test_tutor && ./test_tutor
+gcc -std=gnu99 -O0 -DHOST=1 -Isrc tests/test_features.c src/engine.c src/kb.c src/dict.c src/tutor.c src/courses.c src/advanced.c -o test_features && ./test_features
 ```
 
 

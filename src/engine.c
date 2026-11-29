@@ -7,6 +7,7 @@
 #include "kb.h"
 #include "dict.h"
 #include "tutor.h"
+#include "courses.h"
 
 #define Q_MAX 160
 
@@ -30,6 +31,7 @@ void engine_reset(void) {
   g_tab_k = 0;
   g_tab_next = 1;
   g_tab_max = 10;
+  course_reset();
 }
 
 /* ---------- utilitaires ---------- */
@@ -787,9 +789,11 @@ static void answer_core(const char *raw, char *out, int cap, bool art) {
     return;
   }
   if (has_long_token(q)) {
-    put(out, cap, "Je n'ai pas bien compris ce message. Peux-tu le reformuler avec des mots simples ?");
+    put(out, cap, "Je ne comprends pas ce charabia. Reformule avec des mots simples.");
     return;
   }
+  if (exercise_answer(q, out, cap)) return;
+  if (course_answer(q, out, cap)) return;
   if (tutor_answer(raw, q, out, cap)) return;
   if (percent_answer(q, out, cap)) return;
   if (math_answer(q, out, cap)) return;

@@ -96,13 +96,26 @@ def fold_dict(s):
 
 if os.path.exists('kb/dict_fr_en.tsv'):
     pairs = []
+    def add_pair(fr, en):
+        k = fold_dict(fr)
+        if k and not any(fold_dict(x) == k for x, _ in pairs):
+            pairs.append((fr, en))
     with open('kb/dict_fr_en.tsv', encoding='utf-8') as f:
         for line in f:
             if not line.strip() or line.startswith('#'):
                 continue
             parts = line.rstrip('\n').split('|')
             if len(parts) == 2:
-                pairs.append((parts[0].strip(), parts[1].strip()))
+                add_pair(parts[0].strip(), parts[1].strip())
+    extra = Path('kb/dict_fr_en_extra.tsv')
+    if extra.exists():
+        with extra.open(encoding='utf-8') as f:
+            for line in f:
+                if not line.strip() or line.startswith('#'):
+                    continue
+                parts = line.rstrip('\n').split('|')
+                if len(parts) == 2:
+                    add_pair(parts[0].strip(), parts[1].strip())
     with open('src/dict_data.h', 'w', encoding='utf-8') as f:
         f.write('#ifndef DICT_DATA_H\n#define DICT_DATA_H\n')
         f.write('#define DICT_COUNT %d\n' % len(pairs))
