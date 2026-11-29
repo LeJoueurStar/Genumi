@@ -64,7 +64,7 @@ bool kb_search(const char *query, char *out, int cap) {
     if (n >= 3 && !is_stop(w)) { stem_token(w); strcpy(toks[nt++], w); }
   }
   if (nt == 0) return false;
-  int need = nt >= 3 ? 2 : 1;
+  int need = nt >= 3 ? 4 : (nt == 2 ? 3 : 2);
   int best = -1, bs = 0;
   for (int i = 0; i < KB_COUNT; i++) {
     int s = 0;

@@ -616,6 +616,7 @@ static Intent best_intent(const char *q) {
   int bs = 0;
   for (unsigned i = 0; i < sizeof RULES / sizeof RULES[0]; i++) {
     int s = score(q, &RULES[i]);
+    if (RULES[i].id == I_HELP && s > 0) return I_HELP;
     if (s > bs) {
       bs = s;
       best = RULES[i].id;
@@ -702,7 +703,14 @@ static void answer_intent(Intent it, const char *q, char *out, int cap) {
       put(out, cap, "Je suis Genumi, une IA qui tourne directement sur ta calculatrice, sans internet.");
       return;
     case I_HELP:
-      put(out, cap, "Je peux répondre à des questions, faire des calculs avec les étapes (ex : 12*3+4), donner des capitales, raconter une blague et dessiner. Touche « + » : option Images.");
+      put(out, cap, "Voici ce que je sais faire :|");
+      add(out, cap, "- calculs avec étapes : 12*3+4, équations, pourcentages, intégrales simples ;|");
+      add(out, cap, "- éval/DST : f(x)=... puis f(3), P(A|B), P(A ou B), Pythagore, vitesse moyenne aller-retour, n=m/M, R=U/I ;|");
+      add(out, cap, "- cours STI2D : « cours de maths », « cours de physique-chimie », « cours de SIN » puis un chapitre ou « suite » ;|");
+      add(out, cap, "- exercices renouvelés à chaque demande : « génère 3 exercices de maths » ;|");
+      add(out, cap, "- traduction FR<->EN : « traduis chat en anglais » ;|");
+      add(out, cap, "- définitions et base de connaissances hors-ligne en STI2D/maths/physique-chimie ;|");
+      add(out, cap, "- si je ne sais pas, je le dis clairement au lieu de répondre à côté. Tape une question concrète !");
       return;
     case I_MYNAME_ASK:
       if (g_name[0]) {
@@ -905,6 +913,7 @@ static void answer_core(const char *raw, char *out, int cap, bool art) {
   }
 
   Intent it = best_intent(q);
+  if (it == I_HELP) { answer_intent(I_HELP, q, out, cap); return; }
 
   {
     /* Un seul mot utile (ex. « force ») : on donne la définition de ce mot, si la base en a une */

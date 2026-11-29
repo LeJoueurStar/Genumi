@@ -40,6 +40,15 @@ int main(void) {
   expect_contains("aller retour : aller a 80 km/h et retour a 100 km/h, vitesse moyenne ?", "88,88");
   expect_contains("combien de moles dans 36 g d'eau, M=18 ?", "2");
   expect_contains("U=12 V, I=0.5 A, resistance ?", "24");
+  expect_contains("aide", "STI2D");
+  expect_contains("que sais tu faire", "exercices");
+  expect_contains("zzzz qwerty", "Je ne suis pas sûr");
+  {
+    char e1[640], e2[640];
+    answer_for("génère 2 exercices de maths", e1, sizeof e1, false);
+    answer_for("génère 2 exercices de maths", e2, sizeof e2, false);
+    if (!strcmp(e1, e2)) { fprintf(stderr, "FAIL: exercices identiques pour la même demande\n"); failures++; }
+  }
   if (!failures) puts("features: OK");
   return failures ? 1 : 0;
 }
