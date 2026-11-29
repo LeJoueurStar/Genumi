@@ -51,6 +51,7 @@ static void comp_bottom(void);
 #include "suggest.h"
 #include "engine.h"
 #include "save.h"
+#include "courses.h"
 
 #define CONV_MAX 1600
 #define INPUT_MAX 200
@@ -73,6 +74,7 @@ static void comp_bottom(void);
 #define CONV_FILE "genumi.sav"
 #define WORDS_FILE "genumi.wrd"
 #define NAME_FILE "genumi_nom.txt"
+#define EXSEQ_FILE "genumi_ex.txt"
 #define PRESSED(now, prev, key) \
   (eadk_keyboard_key_down((now), (key)) && !eadk_keyboard_key_down((prev), (key)))
 
@@ -248,6 +250,12 @@ static void save_words(void) {
   static char wbuf[WORD_MAX * 33];
   int n = sugg_save(wbuf, sizeof wbuf);
   rec_store(WORDS_FILE, wbuf, n);
+}
+
+void course_ex_persist_hook(uint32_t seq) {
+  char b[4];
+  memcpy(b, &seq, 4);
+  rec_store(EXSEQ_FILE, b, 4);
 }
 
 static void submit(void) {
@@ -1650,6 +1658,16 @@ int main(int argc, char *argv[]) {
   (void)argv;
 
   app_begin();
+
+  {
+    char eb[16];
+    int en = rec_load(EXSEQ_FILE, eb, sizeof eb);
+    if (en >= 4) {
+      uint32_t v = 0;
+      memcpy(&v, eb, 4);
+      course_set_ex_seq(v);
+    }
+  }
 
   conv_len = rec_load(CONV_FILE, conv, sizeof conv);
   if (conv_len > CONV_MAX) conv_len = 0;

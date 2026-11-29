@@ -81,6 +81,8 @@ static char g_subj[32] = "";
 static int g_lesson = -1;
 static int g_off = 0;
 static uint32_t g_ex_seq = 0;
+void course_set_ex_seq(uint32_t v) { g_ex_seq = v; }
+__attribute__((weak)) void course_ex_persist_hook(uint32_t seq) { (void)seq; }
 
 void course_reset(void) { g_subj[0] = 0; g_lesson = -1; g_off = 0; }
 
@@ -147,6 +149,7 @@ bool exercise_answer(const char *q, char *out, int cap) {
   int count = 3; const char *p = strstr(q, "exercice"); if (p) { p += 8; while (*p == ' ') p++; if (*p >= '1' && *p <= '9') count = *p - '0'; }
   if (count < 1) count = 1; if (count > 5) count = 5;
   uint32_t seed = hash_str(q) ^ (0x9e3779b9u * (++g_ex_seq));
+  course_ex_persist_hook(g_ex_seq);
   put(out, cap, "Exercices de "); add(out, cap, s ? s->name : "Maths"); add(out, cap, " :|");
   for (int i = 0; i < count; i++) {
     int a = 2 + rnd(&seed) % 8, b = rnd(&seed) % 17 - 8, x = rnd(&seed) % 9 - 4, c = a * x + b;

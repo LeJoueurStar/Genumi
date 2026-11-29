@@ -62,9 +62,9 @@ Depuis la version locale courante, Genumi sait aussi :
 - mini-moteur « questions d’éval/DST » : `f(x)=2x+1 calculer f(3)`, Pythagore/diagonale, vitesse moyenne aller-retour, `n=m/M`, loi d’Ohm `R=U/I`, remise/TVA enchaînées via la base `kb/gen_exam.txt` ;
 - dictionnaire FR-EN généré hors-ligne (`kb/dict_fr_en_kb.tsv`, sources Wiktionary/FreeDict + lemmatisation) : 8 413 clés embarquées couvrant 95,24 % des formes de mots de la base ; les mots inconnus sont renvoyés entre crochets au lieu de faire échouer la traduction ;
 - bloc STI2D (`kb/sti2d.txt`) : maths (dérivées, suites, probas, complexes), physique-chimie (méca, élec, ondes, chimie) et spécialités I2D, ITEC, AC, EE, SIN ;
-- `aide` / `que sais tu faire` renvoient un menu complet ; les exercices sont re-tirés à chaque demande via un compteur de session ; la recherche KB a un seuil plus strict et le fallback dit « je ne suis pas sûr » au lieu de répondre à côté.
+- `aide` / `que sais tu faire` renvoient un menu complet ; les exercices sont re-tirés à chaque demande via un compteur persisté dans `genumi_ex.txt` (varie aussi d’une session à l’autre) ; la recherche KB a un seuil plus strict et le fallback dit « je ne suis pas sûr » au lieu de répondre à côté.
 
-Tailles mesurées après build ARM : `Genumi_visible.nwa` = **2 450 612 o**, `Genumi_invisible.nwa` = **2 449 404 o** (sous 2,5 Mo). Image device `nwa-bin` = **1 807 744 o** (< plafond flash 2 031 616 o), `bss` = **82 272 o** (< ~130 ko RAM app N0120).
+Tailles mesurées après build ARM : `Genumi_visible.nwa` = **2 451 156 o**, `Genumi_invisible.nwa` = **2 449 948 o** (sous 2,5 Mo). Image device `nwa-bin` = **1 807 760 o** (< plafond flash 2 031 616 o), `bss` = **82 272 o** (< ~130 ko RAM app N0120).
 
 Tests moteurs sur PC hôte :
 
