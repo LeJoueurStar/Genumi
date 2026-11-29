@@ -1,0 +1,102 @@
+En DST de maths, si f(x)=3x-2, calculer f(4) ?|10
+Un article a 120 EUR est augmente de 10 % puis solde a 20 %. Prix final ?|108
+Aller-retour de 60 km : aller a 30 km/h, retour a 60 km/h. Vitesse moyenne ?|40
+Dans un circuit U=12 V et I=0,5 A. Resistance ?|R=U/I=24 ohm
+Combien de moles dans 90 g de glucose, M=180 g/mol ?|0,5
+Triangle rectangle de cotes 5 m et 12 m : hypotenuse ?|13
+P(A)=0,7, P(B)=0,4, P(A et B)=0,3. P(A ou B) ?|0,8
+P(A)=0,6, P(B)=0,5, P(A et B)=0,2. Probabilite de A sachant B ?|0,4
+Integrale de 2x de 0 a 5 ?|25
+Un prix de 250 EUR baisse de 30 %. Nouveau prix ?|175
+Combien coute un article de 64 EUR avec une TVA de 20 % ?|76,8
+Combien de temps met une voiture a 90 km/h pour faire 270 km ?|3 h
+Quelle est l aire d un rectangle de 8 m sur 5 m ?|40 m2
+Quel est le perimetre d un carre de cote 7 cm ?|28 cm
+Volume d un cube d arete 4 cm ?|64 cm3
+Dans un circuit U=230 V et R=46 ohm, intensite I ?|5 A
+Energie consommee par un appareil de 2 kW pendant 3 h ?|6 kWh
+Combien de moles dans 36 g d eau, M=18 g/mol ?|2 mol
+Concentration C=n/V : n=0,2 mol dans V=0,5 L, C ?|0,4 mol/L
+Un mobile parcourt 150 km en 2 h 30 min. Vitesse moyenne ?|60 km/h
+Un article solde a 15 % coute 51 EUR. Prix initial ?|60
+Apres une hausse de 25 %, un loyer est de 750 EUR. Loyer initial ?|600
+f(x)=x^2-4x+3. Calculer f(5) ?|8
+f(x)=-2x+7. Calculer f(-3) ?|13
+Resolution de 3x+5=20 ?|x=5
+Resolution de x/4+3=8 ?|x=20
+Developper (x+3)^2 ?|x^2+6x+9
+Factoriser x^2-9 ?|(x-3)(x+3)
+Image de 2 par f(x)=5x-1 ?|9
+Antecedent de 11 par f(x)=3x-1 ?|4
+Une urne contient 5 boules rouges et 3 boules bleues. Probabilite de tirer une rouge ?|5/8
+On lance un de. Probabilite d obtenir un nombre pair ?|1/2
+Deux des truies. Probabilite d obtenir au moins un 6 ?|11/36
+Dans une classe de 30 eleves, 12 pratiquent le football. Pourcentage ?|40 %
+Le prix d un jeu passe de 40 EUR a 50 EUR. Taux d augmentation ?|25 %
+Apres une remise de 20 %, un pantalon coute 32 EUR. Prix avant remise ?|40
+Le nombre d abonnes passe de 800 a 1000. Taux d evolution ?|25 %
+Quelle est la vitesse moyenne d un aller-retour de 100 km : aller a 50 km/h, retour a 100 km/h ?|66,666667 km/h
+Un cycliste roule a 24 km/h pendant 45 min. Distance ?|18 km
+Une voiture consomme 6 L aux 100 km. Consommation pour 350 km ?|21 L
+Un reservoir de 60 L se vide a 5 L/h. Temps de vidange ?|12 h
+Dans un melange, il y a 3 volumes d eau pour 2 volumes de sirop. Quantite de sirop pour 15 L d eau ?|10 L
+Un partage de 120 EUR dans le ratio 2:3 donne ?|48 EUR et 72 EUR
+Convertir 5 km en m ?|5000 m
+Convertir 2,5 h en minutes ?|150 min
+Convertir 750 g en kg ?|0,75 kg
+Convertir 3 L en mL ?|3000 mL
+La masse volumique de l eau est 1000 kg/m3. Masse de 2 L d eau ?|2 kg
+Un moteur fournit une puissance de 500 W pendant 2 min. Energie ?|60000 J
+La vitesse du son dans l air est environ 340 m/s. Distance parcourue en 2 s ?|680 m
+Frequence d un pendule de periode 0,5 s ?|2 Hz
+Quelle est la periode d un signal de frequence 50 Hz ?|0,02 s
+Un ressort de raideur k=200 N/m est allonge de 5 cm. Force ?|10 N
+Poids d une masse de 10 kg ?|environ 100 N
+Une chute libre de 5 m : vitesse d arrivee environ ?|10 m/s
+Quelle est la tension aux bornes d une resistance de 100 ohm parcourue par 0,2 A ?|20 V
+Deux resistances de 10 ohm et 20 ohm en serie : resistance equivalente ?|30 ohm
+Deux resistances de 10 ohm et 20 ohm en parallele : resistance equivalente ?|6,666667 ohm
+En 2023, la population de la France etait d environ 68 millions d habitants. Quelle est cette donnee ?|68000000
+Capitale de l Italie ?|Rome
+Capitale du Japon ?|Tokyo
+Plus grand ocean du monde ?|l ocean Pacifique
+Chaine de montagnes entre la France et l Espagne ?|les Pyrenees
+Fleuve le plus long de France metropolitaine ?|la Loire
+Monnaie de la zone euro ?|l euro
+Quelle planete est la plus proche du Soleil ?|Mercure
+Symbole chimique de l or ?|Au
+Symbole chimique de l azote ?|N
+Formule de l eau ?|H2O
+Formule du dioxyde de carbone ?|CO2
+Formule du methane ?|CH4
+pH d une solution neutre ?|7
+pH d une solution acide ?|inferieur a 7
+pH d une solution basique ?|superieur a 7
+Quel gaz les plantes absorbent pour la photosynthese ?|le dioxyde de carbone
+Quel gaz est produit par la photosynthese ?|le dioxygène
+Organe de la respiration chez l Homme ?|les poumons
+Organe qui pompe le sang ?|le coeur
+Cellule reproductrice masculine ?|le spermatozoide
+ADN signifie ?|acide desoxyribonucleique
+Mitose : nombre de cellules filles ?|2
+Meiose : nombre de cellules filles ?|4
+Date de la Revolution francaise ?|1789
+Qui a ete roi de France de 1643 a 1715 ?|Louis XIV
+Seconde Guerre mondiale : annees ?|1939-1945
+Declaration des droits de l Homme et du citoyen ?|1789
+Qui a decouvert l Amerique en 1492 ?|Christophe Colomb
+Premiere Guerre mondiale : annees ?|1914-1918
+Traite de Versailles signe en ?|1919
+Mur de Berlin tombe en ?|1989
+Independance des Etats-Unis declaree en ?|1776
+Magna Carta signee en ?|1215
+La bataille de Waterloo a lieu en ?|1815
+Le traite de Westphalie met fin a la guerre de Trente Ans en ?|1648
+En histoire, que signifie URSS ?|Union des republics socialistes sovietiques
+Quelle est la capitale de l Allemagne ?|Berlin
+Quelle est la capitale du Canada ?|Ottawa
+Quelle est la capitale de l Australie ?|Canberra
+Le Brexit designe ?|la sortie du Royaume-Uni de l Union europeenne
+L ONU a ete fondee en ?|1945
+Combien d articles dans la Declaration des droits de l Homme de 1789 ?|17
+Quelle est la monnaie du Royaume-Uni ?|la livre sterling

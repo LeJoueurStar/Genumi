@@ -58,10 +58,11 @@ Depuis la version locale courante, Genumi sait aussi :
 - mieux retrouver une fiche quand la question est au pluriel ;
 - garder le sujet d'une définition en mémoire de session : après `c'est quoi un atome ?`, la question `et sa structure ?` relit la fiche atome ;
 - mode cours : `cours de maths` liste les chapitres, `cours de maths : calcul littéral` ouvre le chapitre, `génère 3 exercices de physique` produit des exercices avec solutions ;
-- probabilités conditionnelles (`P(A)=0.4, P(B)=0.5, P(A et B)=0.2 ... A sachant B`), intégrales de polynômes degré ≤ 2, problèmes d'évaluation type remise/TVA ;
-- dictionnaire FR-EN élargi (`kb/dict_fr_en_extra.tsv`, 439 paires au total).
+- probabilités conditionnelles (`P(A)=0.4, P(B)=0.5, P(A et B)=0.2 ... A sachant B`), `P(A ou B)=P(A)+P(B)-P(A et B)`, intégrales de polynômes degré ≤ 2 ;
+- mini-moteur « questions d’éval/DST » : `f(x)=2x+1 calculer f(3)`, Pythagore/diagonale, vitesse moyenne aller-retour, `n=m/M`, loi d’Ohm `R=U/I`, remise/TVA enchaînées via la base `kb/gen_exam.txt` ;
+- dictionnaire FR-EN généré hors-ligne (`kb/dict_fr_en_kb.tsv`, sources Wiktionary/FreeDict + lemmatisation) : 8 413 clés embarquées couvrant 95,24 % des formes de mots de la base ; les mots inconnus sont renvoyés entre crochets au lieu de faire échouer la traduction.
 
-La base embarquée dépasse toujours 2 Mo de stockage : `Genumi_visible.nwa` = **2 129 800 o**, `Genumi_invisible.nwa` = **2 128 584 o** (sous 2,5 Mo). Image device `nwa-bin` = **1 684 096 o** (< plafond flash 2 031 616 o), `bss` = **82 268 o** (< ~130 ko RAM app N0120).
+Tailles mesurées après build ARM : `Genumi_visible.nwa` = **2 435 672 o**, `Genumi_invisible.nwa` = **2 434 464 o** (sous 2,5 Mo). Image device `nwa-bin` = **1 796 140 o** (< plafond flash 2 031 616 o), `bss` = **82 268 o** (< ~130 ko RAM app N0120).
 
 Tests moteurs sur PC hôte :
 

@@ -17,7 +17,7 @@ static int longest_match(const char *words[], int n, int p, bool to_en, const ch
     for (int i = 0; i < DICT_COUNT; i++) {
       const char *src = to_en ? DICT_FR_F[i] : DICT_EN_F[i];
       if (!strcmp(src, key)) {
-        *found = to_en ? DICT_EN[i] : DICT_FR[i];
+        *found = to_en ? DICT_EN_F[i] : DICT_FR_F[i];
         return len;
       }
     }

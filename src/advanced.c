@@ -154,6 +154,143 @@ static bool word_problem_answer(const char *q, char *out, int cap) {
   add(out,cap,a); add(out,cap," x (1 "); add(out,cap, discount?"- ":"+ "); add(out,cap,b); add(out,cap,"/100) = "); add(out,cap,a); add(out,cap," x "); add(out,cap,c); add(out,cap," = "); add(out,cap,d); add(out,cap," EUR");
   return true;
 }
+static double dsqrt(double x) {
+  if (x <= 0) return 0;
+  double r = x > 1 ? x : 1;
+  for (int i = 0; i < 24; i++) r = 0.5 * (r + x / r);
+  return r;
+}
+static bool find_two_nums(const char *s, double *a, double *b) {
+  int i = 0; double v; int l; int found = 0;
+  while (s[i] && found < 2) {
+    if (scan_num_at(s + i, &v, &l)) {
+      if (found == 0) *a = v; else *b = v;
+      found++; i += l;
+    } else i++;
+  }
+  return found == 2;
+}
+static bool parse_key_num(const char *q, const char *key, double *out) {
+  const char *p = strstr(q, key);
+  if (!p) return false;
+  p += strlen(key);
+  while (*p == ' ') p++;
+  return scan_q_num(p, out);
+}
+static bool num_before(const char *q, const char *mark, double *out) {
+  const char *e = strstr(q, mark);
+  if (!e) return false;
+  while (e > q && e[-1] == ' ') e--;
+  const char *st = e;
+  while (st > q && ((st[-1] >= '0' && st[-1] <= '9') || st[-1] == '.' || st[-1] == ',')) st--;
+  if (st == e) return false;
+  int l; return scan_num_at(st, out, &l) && st + l == e;
+}
+static bool union_prob_answer(const char *q, char *out, int cap) {
+  if (strstr(q, "sachant")) return false;
+  if (!strstr(q, " ou ") && !strstr(q, "union")) return false;
+  double pa, pb, pab;
+  if (!parse_p(q, "a", &pa) || !parse_p(q, "b", &pb) || !parse_p(q, "ab", &pab)) return false;
+  double r = pa + pb - pab;
+  char a[32], b[32], c[32], d[32];
+  fmt_num(pa, a); fmt_num(pb, b); fmt_num(pab, c); fmt_num(r, d);
+  put(out, cap, "P(A ou B)=P(A)+P(B)-P(A et B)=");
+  add(out, cap, a); add(out, cap, "+"); add(out, cap, b); add(out, cap, "-"); add(out, cap, c); add(out, cap, "="); add(out, cap, d);
+  return true;
+}
+static bool func_eval_answer(const char *q, char *out, int cap) {
+  const char *p = strstr(q, "f(x)=");
+  if (!p) return false;
+  const char *e = p + 5;
+  const char *call = strstr(e, " f(");
+  const char *calc = strstr(e, " calculer ");
+  const char *quest = strchr(e, '?');
+  const char *end = e + strlen(e);
+  if (call && call < end) end = call;
+  if (calc && calc < end) end = calc;
+  if (quest && quest < end) end = quest;
+  char expr[160]; int n = (int)(end - e);
+  if (n <= 0 || n >= 160) return false;
+  memcpy(expr, e, n); expr[n] = 0;
+  Poly f;
+  if (!parse_simple(expr, &f)) return false;
+  const char *c = strstr(e, " f(");
+  int skip = 3;
+  if (!c) { c = strstr(e, "f("); skip = 2; }
+  if (!c) return false;
+  c += skip; double x; int xl;
+  if (!scan_num_at(c, &x, &xl)) return false;
+  double r = f.a * x * x + f.b * x + f.c;
+  char a[32], b[32];
+  fmt_num(x, a); fmt_num(r, b);
+  put(out, cap, "f("); add(out, cap, a); add(out, cap, ")="); add(out, cap, b);
+  return true;
+}
+static bool pythagore_answer(const char *q, char *out, int cap) {
+  bool hyp = strstr(q, "hypotenuse") != NULL;
+  bool diag = (strstr(q, "rectangle") || strstr(q, "carre")) && strstr(q, "diagonale");
+  bool cotes = strstr(q, "cotes") && (strstr(q, "pythagore") || strstr(q, "rectangle"));
+  if (!hyp && !diag && !cotes) return false;
+  double a, b;
+  if (!find_two_nums(q, &a, &b)) return false;
+  double c = dsqrt(a * a + b * b);
+  char x[32], y[32], z[32];
+  fmt_num(a, x); fmt_num(b, y); fmt_num(c, z);
+  put(out, cap, "cotes "); add(out, cap, x); add(out, cap, " et "); add(out, cap, y);
+  add(out, cap, " -> hypotenuse/diagonale = racine("); add(out, cap, x); add(out, cap, "^2+"); add(out, cap, y); add(out, cap, "^2)="); add(out, cap, z);
+  return true;
+}
+static bool find_speeds(const char *q, double *v1, double *v2) {
+  int found = 0;
+  const char *p = q;
+  while ((p = strstr(p, "km/h")) != NULL) {
+    const char *e = p;
+    while (e > q && e[-1] == ' ') e--;
+    const char *st = e;
+    while (st > q && ((st[-1] >= '0' && st[-1] <= '9') || st[-1] == '.' || st[-1] == ',')) st--;
+    int l; double v;
+    if (st < e && scan_num_at(st, &v, &l) && st + l == e) {
+      if (found == 0) *v1 = v; else if (found == 1) *v2 = v;
+      found++;
+      if (found == 2) return true;
+    }
+    p += 4;
+  }
+  return false;
+}
+static bool speed_roundtrip_answer(const char *q, char *out, int cap) {
+  if (!strstr(q, "aller retour") && !strstr(q, "aller-retour")) return false;
+  double v1, v2;
+  if (!find_speeds(q, &v1, &v2)) return false;
+  if (v1 <= 0 || v2 <= 0) return false;
+  double vm = 2.0 * v1 * v2 / (v1 + v2);
+  char a[32], b[32], c[32];
+  fmt_num(v1, a); fmt_num(v2, b); fmt_num(vm, c);
+  put(out, cap, "Vitesse moyenne aller-retour = 2*v1*v2/(v1+v2) = 2*"); add(out, cap, a); add(out, cap, "*"); add(out, cap, b); add(out, cap, "/( "); add(out, cap, a); add(out, cap, "+"); add(out, cap, b); add(out, cap, ") = "); add(out, cap, c); add(out, cap, " km/h");
+  return true;
+}
+static bool moles_answer(const char *q, char *out, int cap) {
+  if (!strstr(q, "mol") || !strstr(q, " g ")) return false;
+  double m, M;
+  if (!num_before(q, " g ", &m)) return false;
+  if (!parse_key_num(q, "m=", &M) || M <= 0) return false;
+  double n = m / M;
+  char a[32], b[32], c[32];
+  fmt_num(m, a); fmt_num(M, b); fmt_num(n, c);
+  put(out, cap, "n=m/M="); add(out, cap, a); add(out, cap, "/"); add(out, cap, b); add(out, cap, "="); add(out, cap, c); add(out, cap, " mol");
+  return true;
+}
+static bool ohm_answer(const char *q, char *out, int cap) {
+  if (!strstr(q, "u=") || !strstr(q, "i=")) return false;
+  if (!strstr(q, "resistance") && !strstr(q, "ohm") && !strstr(q, " r=")) return false;
+  double U, I;
+  if (!parse_key_num(q, "u=", &U) || !parse_key_num(q, "i=", &I) || I == 0) return false;
+  double R = U / I;
+  char a[32], b[32], c[32];
+  fmt_num(U, a); fmt_num(I, b); fmt_num(R, c);
+  put(out, cap, "R=U/I="); add(out, cap, a); add(out, cap, "/"); add(out, cap, b); add(out, cap, "="); add(out, cap, c); add(out, cap, " ohm");
+  return true;
+}
 bool advanced_answer(const char *q, char *out, int cap) {
-  return prob_answer(q,out,cap) || integral_answer(q,out,cap) || word_problem_answer(q,out,cap);
+  return union_prob_answer(q,out,cap) || prob_answer(q,out,cap) || integral_answer(q,out,cap) || func_eval_answer(q,out,cap) || pythagore_answer(q,out,cap) || speed_roundtrip_answer(q,out,cap) || moles_answer(q,out,cap) || ohm_answer(q,out,cap) || word_problem_answer(q,out,cap);
 }

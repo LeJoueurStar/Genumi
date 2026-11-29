@@ -33,6 +33,13 @@ int main(void) {
   expect_contains("intégrale de x^2 de 0 à 3", "9");
   expect_dict("traduis l'ordinateur et la souris en anglais", "computer");
   expect_dict("traduis le clavier et l'écran en anglais", "keyboard");
+  expect_dict("traduis le chlore en anglais", "chlorine");
+  expect_contains("f(x)=2x+1 calculer f(3)", "f(3)=7");
+  expect_contains("triangle rectangle cotes 3 et 4 hypotenuse ?", "5");
+  expect_contains("P(A)=0.7, P(B)=0.4, P(A et B)=0.3, P(A ou B) ?", "0,8");
+  expect_contains("aller retour : aller a 80 km/h et retour a 100 km/h, vitesse moyenne ?", "88,88");
+  expect_contains("combien de moles dans 36 g d'eau, M=18 ?", "2");
+  expect_contains("U=12 V, I=0.5 A, resistance ?", "24");
   if (!failures) puts("features: OK");
   return failures ? 1 : 0;
 }

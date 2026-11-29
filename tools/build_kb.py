@@ -96,20 +96,14 @@ def fold_dict(s):
 
 if os.path.exists('kb/dict_fr_en.tsv'):
     pairs = []
+    seen = set()
     def add_pair(fr, en):
         k = fold_dict(fr)
-        if k and not any(fold_dict(x) == k for x, _ in pairs):
+        if k and k not in seen:
+            seen.add(k)
             pairs.append((fr, en))
-    with open('kb/dict_fr_en.tsv', encoding='utf-8') as f:
-        for line in f:
-            if not line.strip() or line.startswith('#'):
-                continue
-            parts = line.rstrip('\n').split('|')
-            if len(parts) == 2:
-                add_pair(parts[0].strip(), parts[1].strip())
-    extra = Path('kb/dict_fr_en_extra.tsv')
-    if extra.exists():
-        with extra.open(encoding='utf-8') as f:
+    for path in sorted(Path('kb').glob('dict_fr_en*.tsv')):
+        with path.open(encoding='utf-8') as f:
             for line in f:
                 if not line.strip() or line.startswith('#'):
                     continue
@@ -121,11 +115,7 @@ if os.path.exists('kb/dict_fr_en.tsv'):
         f.write('#define DICT_COUNT %d\n' % len(pairs))
         f.write('static const char *const DICT_FR_F[DICT_COUNT] = {\n')
         for fr, _ in pairs: f.write('  "%s",\n' % cstr(fold_dict(fr)))
-        f.write('};\nstatic const char *const DICT_FR[DICT_COUNT] = {\n')
-        for fr, _ in pairs: f.write('  "%s",\n' % cstr(fr))
         f.write('};\nstatic const char *const DICT_EN_F[DICT_COUNT] = {\n')
         for _, en in pairs: f.write('  "%s",\n' % cstr(fold_dict(en)))
-        f.write('};\nstatic const char *const DICT_EN[DICT_COUNT] = {\n')
-        for _, en in pairs: f.write('  "%s",\n' % cstr(en))
         f.write('};\n#endif\n')
     print('dictionnaire :', len(pairs), 'paires -> src/dict_data.h')
