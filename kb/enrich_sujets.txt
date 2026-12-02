@@ -1,0 +1,28 @@
+# Contenus pedagogiques compacts : maths, EE, philo, litterature, humour.
+comment resoudre un systeme lineaire avec matrices ?|On peut poser AX=B, puis X=A^-1*B si A est inversible ; sinon pivot de Gauss pour echelonner la matrice et discuter selon le rang.|matrices, gauss, systeme, rang, pivot
+quest ce qu un determinant ?|Le determinant mesure si une matrice est inversible : det(A) non nul = inversible, nul = systeme non unique ou incompatible.|matrices, determinant, inverse
+quelles operations sur les matrices ?|Addition terme a terme, multiplication matricielle ligne x colonne, transposition, inverse si det non nul.|matrices, produit, transposee
+module et argument d un nombre complexe ?|z=a+ib : |z|=rac(a^2+b^2), cos(arg)=a/|z|, sin(arg)=b/|z| ; produit = modules multiplies et arguments additionnes, conjugue a-ib, forme exponentielle |z| e^(i arg).|complexe, module, argument, conjugue
+impedance en electronique ?|Z=R+jX, |Z|=sqrt(R^2+X^2), phi=atan(X/R) ; condensateur Xc=1/(C w), bobine XL=L w.|ee, impedance, electricite, dipoles
+COD et COI en francais ?|COD repond a quoi/qui sans preposition apres le verbe ; COI introduit par a ou de ; complement circonstanciel de temps, lieu, cause, maniere est deplacable.|francais, cod, coi, grammaire
+schema de Bernoulli et loi binomiale ?|Epreuves independantes a deux issues ; X suit B(n,p), P(X=k)=C(n,k) p^k (1-p)^(n-k), E(X)=n p, V(X)=n p(1-p).|probabilites, binomiale, bernoulli, esperance
+quest ce qu une mutation ?|Changement de la sequence d ADN ; peut etre ponctuelle, silencieuse, faux-sens ou non-sens selon l effet sur la proteine ; source de variabilite genetique.|svt, genetique, mutation, adn
+traduction et code genetique ?|L ARNm est lu par triplets (codons) ; chaque codon correspond a un acide amine grace au code genetique, avec codons start et stop.|svt, arn, codon, proteine
+les classes sociales existent elles encore ?|Reponse nuancee : Marx voit des classes liees aux rapports de production, Bourdieu ajoute capital economique, culturel et social ; la mobilite existe mais les inegalites se reproduisent.|philo, sociologie, classes sociales
+y a til une nature humaine ?|Debat ouvert : essentialisme (une nature fixe) vs constructivisme et existentialisme (l homme se definit par ses actes et sa culture).|philo, nature humaine, sartre, rousseau
+augustin quest ce que le temps ?|Augustin : le temps est une distension de l ame ; passe et futur n existent que dans la memoire et l attente, seul le present existe vraiment.|philo, augustin, temps
+kant et les lumieres ?|Kant : ose savoir, imperatif categorique (agis selon une maxime que tu peux vouloir universelle) ; Lumieres = sortie de la tutelle par la raison.|philo, kant, lumieres, imperatif categorique
+pascal et montaigne ?|Pascal : l homme est un roseau pensant, pari sur Dieu ; Montaigne : que sais-je ? scepticisme et connaissance de soi.|philo, pascal, montaigne
+la boetie pourquoi obeissons nous ?|La servitude volontaire : on obeit par habitude, interet et peur ; la liberte commence par refuser de servir volontairement.|francais, philo, la boetie, liberte
+parcours theatre dispute ?|Dispute comme matiere dramatique : le presque rien (une intonation) devient essentiel, la parole est lien et arme ; citer exactement plutot que moraliser.|francais, theatre, sarraute, dispute
+on ne badine pas avec l amour quelles questions ?|Musset 1834 : jeux du coeur et de la parole, Rosette morte, responsabilite, education des filles, comique et tragique meles.|francais, musset, theatre, rosette
+le menteur de corneille ?|Corneille 1644 : Dorante invente sa vie, engrenage du mensonge, comique de la parole, fin qui pardonne ; verite vs fiction.|francais, corneille, le menteur
+le cid quelles questions ?|Honneur, affront, devoir, Chimene, dilemme cornelien : faut il punir le pere de Chimene ou laisser un affront impuni ?|francais, corneille, le cid
+pot-bouille de zola ?|Zola 1882 : immeuble bourgeois, critique de la morale bourgeoise, place des domestiques, hypocrisie, question du heros et du realisme.|francais, zola, naturalisme
+pluie et vent sur telumee miracle ?|Schwarz-Bart 1972 : recit a la premiere personne, oralite creole, memoire, colonialisme, resistance par la parole et la dignite ordinaire.|francais, schwarz-bart, memoire, colonialisme
+salutations en italien ?|Ciao, come stai, bene grazie, fammi una domanda di corso o di calcolo.|italien, salutations
+8ball comment ca marche ?|Pose une question oui/non apres 8ball, ex : 8ball est-ce que je vais reussir ?|8ball, devin, jeu
+pourquoi les physiciens aiment les piles ?|Parce qu elles ont du potentiel.|blague, physique, potentiel
+pourquoi les plongeurs plongent en arriere ?|Parce que sinon ils tombent dans le bateau.|blague, plongee
+quest ce qu un canard dans un lavabo ?|Un canard sale.|blague, canard
+qui est le plus limite entre la calculatrice et le telephone ?|Je fais ce que je peux avec 320x240 pixels ; toi tu as un telephone et tu me parles.|blague, calculatrice, telephone

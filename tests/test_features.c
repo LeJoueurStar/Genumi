@@ -43,6 +43,11 @@ int main(void) {
   expect_contains("aide", "STI2D");
   expect_contains("que sais tu faire", "exercices");
   expect_contains("zzzz qwerty", "Je ne suis pas sûr");
+  expect_contains("cours de mathematiques", "calcul litteral");
+  expect_contains("1", "Calcul litteral");
+  expect_contains("cours", "STI2D");
+  expect_contains("123456789012345678901234567890+1", "123456789012345678901234567891");
+  expect_contains("99999999999999999999*99999999999999999999", "9999999999999999999800000000000000000001");
   {
     char e1[640], e2[640];
     answer_for("génère 2 exercices de maths", e1, sizeof e1, false);

@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
 #include "engine.h"
 #include "kb.h"
 #include "dict.h"
@@ -132,13 +133,22 @@ static void norm(const char *in, char *out, int cap) {
 /* Mot entier : la chaîne normalisée est entourée d'espaces. */
 static bool has(const char *q, const char *k) { return strstr(q, k) != NULL; }
 
-/* Plus long bloc de lettres sans espace (charabia). */
+/* Plus long bloc de lettres sans espace (charabia). Les grands nombres purs sont acceptes. */
 static bool has_long_token(const char *q) {
   int run = 0;
   for (const char *p = q; *p; p++) {
     unsigned char c = (unsigned char)*p;
     if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
-      if (++run >= 14) return true;
+      if (++run >= 14) {
+        const char *t = p - run + 1;
+        bool num = true;
+        for (int k = 0; k < run; k++) {
+          char d = t[k];
+          if (!((d >= '0' && d <= '9') || d == '.' || d == ',')) { num = false; break; }
+        }
+        if (!num) return true;
+        run = 0;
+      }
     } else {
       run = 0;
     }
@@ -787,6 +797,122 @@ static void clarify(const char *q, char *out, int cap) {
   }
 }
 
+/* ---------- grands entiers exacts pour + - * ---------- */
+#define BIG_BASE 1000000000u
+#define BIG_MAX 48
+typedef struct { int neg; int len; unsigned int d[BIG_MAX]; } Big;
+static void big_trim(Big *a) { while (a->len > 1 && a->d[a->len-1] == 0) a->len--; if (a->len == 1 && a->d[0] == 0) a->neg = 0; }
+static bool big_from_dec(Big *a, const char *s, int n) {
+  a->neg = 0; a->len = 0; if (n <= 0) return false;
+  int i = n;
+  while (i > 0) {
+    int st = i - 9; if (st < 0) st = 0;
+    unsigned int v = 0, mul = 1;
+    for (int k = i - 1; k >= st; k--) { if (s[k] < '0' || s[k] > '9') return false; v += (unsigned int)(s[k]-'0') * mul; mul *= 10; }
+    if (a->len >= BIG_MAX) return false;
+    a->d[a->len++] = v; i = st;
+  }
+  big_trim(a); return true;
+}
+static int big_cmp_abs(const Big *a, const Big *b) {
+  if (a->len != b->len) return a->len > b->len ? 1 : -1;
+  for (int i = a->len - 1; i >= 0; i--) if (a->d[i] != b->d[i]) return a->d[i] > b->d[i] ? 1 : -1;
+  return 0;
+}
+static bool big_add_abs(Big *r, const Big *a, const Big *b) {
+  int n = a->len > b->len ? a->len : b->len;
+  if (n >= BIG_MAX) return false;
+  unsigned int carry = 0;
+  for (int i = 0; i < n; i++) {
+    unsigned long long s = (unsigned long long)(i < a->len ? a->d[i] : 0) + (i < b->len ? b->d[i] : 0) + carry;
+    r->d[i] = (unsigned int)(s % BIG_BASE); carry = (unsigned int)(s / BIG_BASE);
+  }
+  if (carry) { if (n >= BIG_MAX) return false; r->d[n++] = carry; }
+  r->len = n; return true;
+}
+static void big_sub_abs(Big *r, const Big *a, const Big *b) {
+  int borrow = 0;
+  for (int i = 0; i < a->len; i++) {
+    long long x = (long long)a->d[i] - borrow - (i < b->len ? (long long)b->d[i] : 0);
+    if (x < 0) { x += BIG_BASE; borrow = 1; } else borrow = 0;
+    r->d[i] = (unsigned int)x;
+  }
+  r->len = a->len;
+}
+static bool big_mul_abs(Big *r, const Big *a, const Big *b) {
+  if (a->len + b->len > BIG_MAX + 1) return false;
+  r->len = a->len + b->len;
+  for (int i = 0; i < r->len; i++) r->d[i] = 0;
+  for (int i = 0; i < a->len; i++) {
+    unsigned long long carry = 0;
+    for (int j = 0; j < b->len; j++) {
+      unsigned long long cur = (unsigned long long)r->d[i+j] + (unsigned long long)a->d[i] * b->d[j] + carry;
+      r->d[i+j] = (unsigned int)(cur % BIG_BASE); carry = cur / BIG_BASE;
+    }
+    int k = i + b->len;
+    while (carry) { if (k >= BIG_MAX) return false; unsigned long long cur = (unsigned long long)r->d[k] + carry; r->d[k] = (unsigned int)(cur % BIG_BASE); carry = cur / BIG_BASE; k++; }
+  }
+  big_trim(r); return true;
+}
+static bool big_add(Big *r, const Big *a, const Big *b) {
+  Big t;
+  if (a->neg == b->neg) { if (!big_add_abs(&t, a, b)) return false; t.neg = a->neg; }
+  else {
+    int c = big_cmp_abs(a, b);
+    if (c == 0) { t.len = 1; t.d[0] = 0; t.neg = 0; }
+    else if (c > 0) { big_sub_abs(&t, a, b); t.neg = a->neg; }
+    else { big_sub_abs(&t, b, a); t.neg = b->neg; }
+  }
+  big_trim(&t); *r = t; return true;
+}
+static bool big_mul(Big *r, const Big *a, const Big *b) {
+  if (!big_mul_abs(r, a, b)) return false;
+  r->neg = (a->neg != b->neg); big_trim(r); return true;
+}
+static bool big_to_str(const Big *a, char *out, int cap) {
+  char buf[520]; int n = 0;
+  if (a->neg) buf[n++] = '-';
+  n += snprintf(buf + n, sizeof buf - n, "%u", a->d[a->len-1]);
+  for (int i = a->len - 2; i >= 0; i--) n += snprintf(buf + n, sizeof buf - n, "%09u", a->d[i]);
+  if (n > cap - 1) return false;
+  memcpy(out, buf, n); out[n] = 0; return true;
+}
+static bool bigint_answer(const char *q, char *out, int cap) {
+  const char *p = q;
+  Big total, term, num; total.neg = 0; total.len = 1; total.d[0] = 0;
+  int sign = 1;
+#define BIG_READ(dst) do { \
+    const char *pp = p; while (*pp == ' ') pp++; \
+    int neg = 0; if (*pp == '+' || *pp == '-') { neg = (*pp == '-'); pp++; } \
+    const char *st = pp; while (*pp >= '0' && *pp <= '9') pp++; \
+    int len = (int)(pp - st); if (len == 0 || len > 432) return false; \
+    if (!big_from_dec(&(dst), st, len)) return false; (dst).neg = neg; p = pp; \
+  } while (0)
+  BIG_READ(term);
+  for (;;) {
+    while (*p == ' ') p++;
+    if (!*p) break;
+    char op = *p++;
+    if (op != '+' && op != '-' && op != '*') return false;
+    BIG_READ(num);
+    if (op == '*') { Big t = term; if (!big_mul(&term, &t, &num)) return false; }
+    else {
+      Big st2 = term; if (sign < 0) st2.neg = !st2.neg;
+      Big t; if (!big_add(&t, &total, &st2)) return false; total = t;
+      sign = (op == '+') ? 1 : -1; term = num;
+    }
+  }
+  { Big st2 = term; if (sign < 0) st2.neg = !st2.neg; Big t; if (!big_add(&t, &total, &st2)) return false; total = t; }
+#undef BIG_READ
+  return big_to_str(&total, out, cap);
+}
+
+static bool special_kb(const char *q, char *out, int cap) {
+  if (has(q, "impedance") || has(q, "8ball") || has(q, "augustin") || has(q, "chaine d acquisition") || has(q, "module nombre complexe") || has(q, " z=a+ib "))
+    return kb_search(q, out, cap) != 0;
+  return false;
+}
+
 static void answer_core(const char *raw, char *out, int cap, bool art) {
   char q[Q_MAX + 4];
   norm(raw, q, sizeof q);
@@ -796,12 +922,14 @@ static void answer_core(const char *raw, char *out, int cap, bool art) {
     art_answer(q, out, cap);
     return;
   }
+  if (special_kb(q, out, cap)) return;
   if (has_long_token(q)) {
     put(out, cap, "Je ne comprends pas ce charabia. Reformule avec des mots simples.");
     return;
   }
   if (exercise_answer(q, out, cap)) return;
   if (course_answer(q, out, cap)) return;
+  if (bigint_answer(q, out, cap)) return;
   if (tutor_answer(raw, q, out, cap)) return;
   if (percent_answer(q, out, cap)) return;
   if (math_answer(q, out, cap)) return;
@@ -934,7 +1062,7 @@ static void answer_core(const char *raw, char *out, int cap, bool art) {
         }
       }
     }
-    if (words == 1 && it != I_FOLLOW && kb_find_question(one, out, cap)) {
+    if (words == 1 && it != I_FOLLOW && (has(q, " c est quoi ") || has(q, " qu est ce que ") || has(q, " definition ") || has(q, " explique ") || has(q, " dis moi ce que ")) && kb_find_question(one, out, cap)) {
       strncpy(g_topic, one, sizeof g_topic - 1);
       g_topic[sizeof g_topic - 1] = 0;
       if (has(q, " c est quoi ") || has(q, " qu est ce que ")) {

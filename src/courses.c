@@ -63,8 +63,16 @@ static const Lesson L_PHI[] = {
   {"ethique et politique", "Devoir (Kant) vs morale des vertus (Aristote).|Contrat social : Hobbes, Locke, Rousseau ; etat de droit."},
   {"art et existence", "Art et technique : Platon, Hegel, Benjamin.|Beauté, sublime, art engage ; sens de la vie, absurde (Camus)."},
 };
+static const Lesson L_STI[] = {
+  {"i2d", "I2D|Information et numerique : donnees, capteurs, actionneurs, chaine d'information, traitement, objets connectes.|Codage binaire/hexadecimal, reseaux, protocoles, cloud, securite."},
+  {"itec", "ITEC|Innovation technologique et eco-conception : besoin, fonctions, contraintes, choix materiaux, cout, cycle de vie, eco-conception."},
+  {"ac", "AC|Architecture et construction : structure porteuse, enveloppe, confort thermique/acoustique, energie du batiment, plans, maquette, chantier."},
+  {"ee", "EE|Energie et environnement : sources, production, transport, stockage, reseaux, rendement, empreinte carbone, sobriete.|Grandeurs : P=U*I, E=P*t, rendement = utile/recue."},
+  {"sin", "SIN|Signaux et information : capteur -> conditionneur -> CAN -> traitement -> actionneur.|Echantillonnage, filtrage, modulation, quantification, traitement numerique du signal."}
+};
 static const Subject SUBJECTS[] = {
   {"maths", "Maths", L_MATHS, 4},
+  {"sti2d", "STI2D", L_STI, 5},
   {"physique chimie", "Physique-Chimie", L_PHY, 4},
   {"physique", "Physique", L_PHY, 4},
   {"chimie", "Chimie", L_CHIM, 4},
@@ -89,7 +97,16 @@ void course_reset(void) { g_subj[0] = 0; g_lesson = -1; g_off = 0; }
 static void put(char *o, int cap, const char *s) { int n=(int)strlen(s); if(n>cap-1)n=cap-1; memcpy(o,s,n); o[n]=0; }
 static void add(char *o, int cap, const char *s) { int l=(int)strlen(o), n=(int)strlen(s); if(l+n>cap-1)n=cap-1-l; if(n>0){memcpy(o+l,s,n); o[l+n]=0;} }
 static bool has(const char *q, const char *k) { return strstr(q, k) != NULL; }
+static const Subject *find_key(const char *key) {
+  for (int i = 0; i < NSUB; i++) if (!strcmp(SUBJECTS[i].key, key)) return &SUBJECTS[i];
+  return NULL;
+}
 static const Subject *find_subject(const char *q) {
+  if (strstr(q, "mathematique")) { const Subject *s = find_key("maths"); if (s) return s; }
+  if (has(q, " sti2d ") || has(q, " i2d ") || has(q, " itec ") || has(q, " sin ") || has(q, " ee ") || has(q, " ac ")) {
+    const Subject *s = find_key("sti2d"); if (s) return s;
+  }
+  if (has(q, " physique-chimie ") || has(q, " physique chimie ")) { const Subject *s = find_key("physique chimie"); if (s) return s; }
   for (int i = 0; i < NSUB; i++) if (strstr(q, SUBJECTS[i].key)) return &SUBJECTS[i];
   if (g_subj[0]) for (int i = 0; i < NSUB; i++) if (!strcmp(SUBJECTS[i].key, g_subj)) return &SUBJECTS[i];
   return NULL;
@@ -99,8 +116,29 @@ static const char *after_key(const char *q, const char *key) {
   return p ? p + strlen(key) : q;
 }
 static void trim(const char **p) { while (**p == ' ') (*p)++; }
+static bool title_in(const char *r, const char *t) {
+  if (strlen(t) <= 5) { char k[64]; snprintf(k, sizeof k, " %s ", t); return strstr(r, k) != NULL; }
+  return strstr(r, t) || strstr(t, r);
+}
 
 bool course_answer(const char *q, char *out, int cap) {
+  if (!has(q, "cours") && g_subj[0]) {
+    const Subject *gs = find_subject(q);
+    if (gs) {
+      const char *r = q; trim(&r); int idx = -1;
+      if (r[0] >= '1' && r[0] <= '9' && (r[1] == ' ' || r[1] == 0)) idx = r[0] - '1';
+      else for (int i = 0; i < gs->n && idx < 0; i++) if (title_in(r, gs->lessons[i].title)) idx = i;
+      if (idx >= 0 && idx < gs->n) {
+        put(out, cap, "Cours "); add(out, cap, gs->name); add(out, cap, " : "); add(out, cap, gs->lessons[idx].title); add(out, cap, "|");
+        const char *body = gs->lessons[idx].body; int len = (int)strlen(body);
+        int room = cap - 1 - (int)strlen(out); if (room < 0) room = 0; if (room > len) room = len;
+        add(out, cap, body);
+        strncpy(g_subj, gs->key, sizeof g_subj - 1); g_subj[sizeof g_subj - 1] = 0; g_lesson = idx; g_off = room;
+        if (room < len) add(out, cap, "|... (tape « suite »)"); else g_lesson = -1;
+        return true;
+      }
+    }
+  }
   if (advanced_answer(q, out, cap)) return true;
   if (has(q, "suite") && g_lesson >= 0 && g_subj[0]) {
     const Subject *s = find_subject(g_subj);
@@ -115,19 +153,38 @@ bool course_answer(const char *q, char *out, int cap) {
     else { g_lesson = -1; g_off = 0; }
     return true;
   }
+  bool course_word = has(q, "cours");
+  bool any_key = strstr(q, "mathematique") != NULL;
+  for (int i = 0; i < NSUB; i++) if (strstr(q, SUBJECTS[i].key)) any_key = true;
+  if (has(q, " sti2d ") || has(q, " i2d ") || has(q, " itec ") || has(q, " sin ") || has(q, " ee ") || has(q, " ac ")) any_key = true;
+  if (course_word && !any_key) {
+    put(out, cap, "Cours disponibles :|");
+    for (int i = 0; i < NSUB; i++) { char num[8]; num[0]='1'+i; num[1]=0; add(out, cap, num); add(out, cap, ") "); add(out, cap, SUBJECTS[i].name); if (i+1<NSUB) add(out, cap, "|"); }
+    add(out, cap, "|Tape « cours de <matiere> » pour ouvrir une matiere.");
+    return true;
+  }
   const Subject *s = find_subject(q);
-  if (!s || !has(q, "cours")) return false;
+  bool bare = false;
+  if (!course_word && s) {
+    const char *r = q; trim(&r);
+    if (r[0] >= '1' && r[0] <= '9' && (r[1] == ' ' || r[1] == 0)) bare = true;
+    else for (int i = 0; i < s->n; i++) if (title_in(r, s->lessons[i].title)) { bare = true; break; }
+  }
+  if (!s || (!course_word && !bare)) return false;
   const char *rest = after_key(q, s->key); trim(&rest);
-  if (!*rest || has(rest, "liste") || has(rest, "titre") || has(rest, "quels")) {
+  if (!strstr(q, s->key)) rest = q;
+  int idx = -1;
+  if (rest[0] >= '1' && rest[0] <= '9' && (rest[1] == ' ' || rest[1] == 0)) idx = rest[0] - '1';
+  else for (int i = 0; i < s->n && idx < 0; i++) if (title_in(rest, s->lessons[i].title)) idx = i;
+  bool list = (!*rest || has(rest, "liste") || has(rest, "titre") || has(rest, "quels"));
+  if (!list && idx < 0 && course_word && !strstr(q, s->key)) list = true;
+  if (list) {
     put(out, cap, "Cours de "); add(out, cap, s->name); add(out, cap, " :|");
     for (int i = 0; i < s->n; i++) { char num[8]; num[0]='1'+i; num[1]=0; add(out, cap, num); add(out, cap, ") "); add(out, cap, s->lessons[i].title); if (i+1<s->n) add(out, cap, "|"); }
     add(out, cap, "|Tape un numero ou un titre. « exercices de "); add(out, cap, s->key); add(out, cap, " » pour t'entraîner.");
     strncpy(g_subj, s->key, sizeof g_subj - 1); g_subj[sizeof g_subj - 1] = 0; g_lesson = -1; g_off = 0;
     return true;
   }
-  int idx = -1;
-  if (rest[0] >= '1' && rest[0] <= '9' && (rest[1] == ' ' || rest[1] == 0)) idx = rest[0] - '1';
-  else for (int i = 0; i < s->n && idx < 0; i++) if (strstr(rest, s->lessons[i].title) || strstr(s->lessons[i].title, rest)) idx = i;
   if (idx < 0 || idx >= s->n) return false;
   put(out, cap, "Cours "); add(out, cap, s->name); add(out, cap, " : "); add(out, cap, s->lessons[idx].title); add(out, cap, "|");
   const char *body = s->lessons[idx].body; int len = (int)strlen(body);

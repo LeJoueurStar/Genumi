@@ -1,0 +1,9 @@
+impédance Z=R+jX module ?|Z=R+jX ; |Z|=racine(R^2+X^2) ; condensateur Xc=1/(C w), bobine XL=L w.|EE, impedance, dipoles
+module nombre complexe z=a+ib|z=a+ib : module |z|=racine(a^2+b^2), argument theta, conjugue a-ib, forme exponentielle |z| e^(i theta).|complexe, module, argument
+8ball est-ce que je vais réussir ?|8ball : pose une question oui/non après 8ball, ex. 8ball est-ce que je vais réussir ?|jeu, 8ball, devin
+Augustin qu'est-ce que le temps ?|Pour Augustin, le temps est une distension de l'âme : seul le présent existe, le passé est mémoire, le futur est attente.|philo, augustin, temps, distension
+germinal problématique travail détruit homme fonder|Dans Germinal, Zola demande si le travail détruit l'homme ou le fonde : grève, dette, révolte, caisse de secours, espérance.|francais, zola, germinal, travail, greve
+Le Cid faut-il punir le père de Chimène ?|Le Cid de Corneille : dilemme entre honneur et amour ; faut-il punir le père de Chimène ou laisser l'affront impuni ?|francais, corneille, le cid, chimene, honneur
+Le Menteur Dorante mensonge|Le Menteur de Corneille : Dorante invente des exploits, engrenage du mensonge, comédie de la parole, fin qui pardonne.|francais, corneille, le menteur, dorante, mensonge
+Pot-Bouille Zola morale bourgeoise|Pot-Bouille de Zola démonte la morale bourgeoise : immeuble bourgeois, hypocrisie, place des domestiques, critique du réalisme.|francais, zola, pot-bouille, morale, bourgeoise
+chaîne d'acquisition SIN capteur CAN|En SIN, chaîne d'acquisition : capteur -> conditionnement -> CAN (conversion analogique-numérique) -> traitement -> actionneur.|sin, capteur, CAN, acquisition, traitement

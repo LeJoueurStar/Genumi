@@ -816,7 +816,7 @@ static void comp_header(void) {
   sfill_circle(17, 39 + oy, 11, eadk_color_white);
   sfill_rect(10, 36 + oy, 14, 2, INK);
   sfill_rect(10, 41 + oy, 14, 2, INK);
-  stext("V0.1.0", 38, 32 + oy, INK, BG_ZONE);
+  stext("V0.2.0", 38, 32 + oy, INK, BG_ZONE);
   sline(92, 36 + oy, 96, 40 + oy, INK);
   sline(96, 40 + oy, 100, 36 + oy, INK);
   spill(262, 28 + oy, 52, 28, 14, eadk_color_white);
