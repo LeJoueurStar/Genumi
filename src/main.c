@@ -1858,11 +1858,6 @@ int main(int argc, char *argv[]) {
           comp_sug();
           draw_input_full(now);
           comp_bottom();
-          for (int y = 0; y < 240; y++) {
-            if ((y < 56 && sent_in_session) || y >= 26) continue;
-            for (int x = 0; x < 320; x++) rowbuf[x] = zone_color(x, y);
-            eadk_display_push_rect((eadk_rect_t){ 0, (uint16_t)y, 320, 1 }, rowbuf);
-          }
         }
       }
     }
