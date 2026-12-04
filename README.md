@@ -64,7 +64,7 @@ Depuis la version locale courante, Genumi sait aussi :
 - bloc STI2D (`kb/sti2d.txt`) : maths (dérivées, suites, probas, complexes), physique-chimie (méca, élec, ondes, chimie) et spécialités I2D, ITEC, AC, EE, SIN ;
 - `aide` / `que sais tu faire` renvoient un menu complet ; les exercices sont re-tirés à chaque demande via un compteur persisté dans `genumi_ex.txt` (varie aussi d’une session à l’autre) ; la recherche KB a un seuil plus strict et le fallback dit « je ne suis pas sûr » au lieu de répondre à côté.
 
-Tailles mesurées après build ARM : `Genumi_visible.nwa` = **2 451 156 o**, `Genumi_invisible.nwa` = **2 449 948 o** (sous 2,5 Mo). Image device `nwa-bin` = **1 807 760 o** (< plafond flash 2 031 616 o), `bss` = **82 272 o** (< ~130 ko RAM app N0120).
+Tailles mesurées après build ARM : `Genumi_visible.nwa` = **2 468 712 o**, `Genumi_invisible.nwa` = **2 467 504 o** (sous 2,5 Mo). Image device `nwa-bin` = **1 807 760 o** (< plafond flash 2 031 616 o), `bss` = **72 123 o** (< ~130 ko RAM app N0120).
 
 Tests moteurs sur PC hôte :
 

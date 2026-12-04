@@ -1212,7 +1212,7 @@ void engine_reason(char *out, int cap) {
   add(out, cap, "|");
   if (!strcmp(g_src, "calcul")) add(out, cap, "Calcul effectué étape par étape");
   else if (!strcmp(g_src, "table")) add(out, cap, "Table de multiplication générée");
-  else if (!strcmp(g_src, "precision")) add(out, cap, "Question floue : précision demandée");
-  else if (!strcmp(g_src, "base")) add(out, cap, "Réponse trouvée dans la base de connaissances");
+  else if (!strcmp(g_src, "precision")) add(out, cap, "Question floue, précision demandée");
+  else if (!strcmp(g_src, "base")) add(out, cap, "Réponse trouvée dans la base");
   else add(out, cap, "Réponse trouvée par une règle");
 }

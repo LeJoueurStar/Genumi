@@ -20,7 +20,7 @@ static bool thinking = false, revealing = false, menu_on = false;
 static char pend[640];
 static int reveal_n = 0, scroll_px = 0;
 static bool wash_active = false;
-static int wash_t = 0, wash_k = 0;
+static int wash_t = 0;
 static uint32_t wash_last = 0;
 static uint32_t think_len = 1500;
 static uint32_t reveal_word_t = 0;
@@ -31,8 +31,6 @@ static int menu_sel = 0;
 /* Déclarations anticipées : ces fonctions sont définies plus bas dans le fichier. */
 static void draw_input_full(uint32_t now);
 static void draw_overlays(uint32_t now, bool center);
-static void finish_intro(uint32_t now);
-static void screen_welcome(int y);
 static void screen_line(const char *s, int y);
 static void redraw_center_first(void);
 static void clear_box(int x, int y, int w, int h);
@@ -83,7 +81,6 @@ static int conv_len = 0;
 static char input[INPUT_MAX + 1];
 static int input_len = 0;
 static int cur = 0;
-static char reply[160];
 static char sugg[3][WORD_MAX];
 static bool sugg_learned[3];
 static int sugg_n = 0, sugg_sel = 0;
@@ -102,7 +99,6 @@ static int tk_x = 320;
 static uint32_t tk_last = 0, tk_block_t = 0;
 static const char *popup_opts = "";
 static int popup_n = 0, popup_sel = 0;
-static uint32_t last_sig = 0xFFFFFFFFu;
 static uint32_t blink_t0 = 0;
 #ifndef PR_KEY
 #define PR_KEY eadk_key_ee
@@ -113,20 +109,19 @@ static char pr_msg[64] = "";
 static const char *PR_LIST[] = {
   "Le chat dort sur le canapé.",
   "Je vais à l'école à pied.",
-  "Il fait beau aujourd'hui, allons au parc.",
-  "Les élèves écrivent une lettre à leur professeur.",
-  "Nous avons mangé une pomme et un pain.",
-  "La calculatrice affiche le résultat du calcul.",
-  "Demain, je pars en voyage avec mes amis.",
-  "Le train arrive à la gare à huit heures.",
-  "J'aime lire des livres d'aventure le soir.",
-  "Un bon café le matin donne de l'énergie.",
+  "Il fait beau, allons au parc.",
+  "Les élèves écrivent une lettre.",
+  "Nous avons mangé une pomme.",
+  "La calculatrice affiche le calcul.",
+  "Demain, je pars en voyage.",
+  "Le train arrive à la gare.",
+  "J'aime lire des livres le soir.",
+  "Un bon café donne de l'énergie.",
 };
 #define PR_COUNT 10
-static bool bg_dirty = true, sent_in_session = false, ph_done = false, asked_drawn = false, center_shown = false;
+static bool bg_dirty = true, sent_in_session = false, ph_done = false, center_shown = false;
 static uint32_t top_sig = 0xFFFFFFFFu, sug_sig = 0xFFFFFFFFu, in_sig = 0xFFFFFFFFu, bot_sig = 0xFFFFFFFFu;
 static bool help_drawn = false, bot_drawn = false;
-static int splash_edge = -1;
 static uint32_t ph_start = 0;
 static char welcome[120] = "";
 static void pick_greeting(void);
@@ -261,6 +256,7 @@ void course_ex_persist_hook(uint32_t seq) {
 static void submit(void) {
   char line[INPUT_MAX + 16];
   if (input_len == 0) return;
+  if (thinking || revealing) return;   /* on ne relance pas une reponse en cours */
   if (asking_name) {
     int n = input_len < 31 ? input_len : 31;
     memcpy(user_name, input, n);
@@ -269,9 +265,9 @@ static void submit(void) {
     engine_set_name(user_name);
     asking_name = false; bg_dirty = true; pick_greeting();
     input_clear();
-    strcpy(reply, "Ravi de te rencontrer, ");
-    strcat(reply, user_name);
-    strcat(reply, " ! Que puis-je faire pour toi ?");
+    strcpy(welcome, "Ravi de te rencontrer, ");
+    strcat(welcome, user_name);
+    strcat(welcome, " !");
     return;
   }
   sugg_learn_text(input);
@@ -300,16 +296,14 @@ static void submit(void) {
 
 /* ---------- Popup d'accents ---------- */
 static void popup_open(const KeyDef *k) {
-  popup_opts = upper ? k->acc_upper : k->acc_lower;
+  const char *opts = upper ? k->acc_upper : k->acc_lower;
+  if (u8_count(opts) < 2) opts = upper ? k->acc_lower : k->acc_upper;
+  popup_opts = opts;
   popup_n = u8_count(popup_opts);
   popup_sel = 0;
-  popup_on = true;
+  popup_on = popup_n >= 2;
 }
 
-/* ---------- Affichage : chaque caractère a la même avance ---------- */
-static eadk_color_t tbuf[320 * FNT_H];
-
-/* Dessine une ligne de w pixels de large : tout est assemblé en mémoire, puis envoyé d'un coup. */
 /* ---------- Fond et affichage (style Gemini, thème clair) ---------- */
 #define BG_ZONE 0xFFFE
 #define RAMP 32
@@ -367,10 +361,9 @@ static eadk_color_t grad_px(int x, int y, int g) {
 /* Lancement : dégradé qui monte, avec une trame de points verts au bord. */
 /* Front du dégradé : blanc au-dessus, bleu en dessous, trame de points verts au bord. */
 static eadk_color_t fixed_bg(int x, int y);
-static int splash_k = 0;
 static bool anim_on = false, first_on = false;
 static uint32_t anim_t0 = 0, first_t0 = 0;
-static int anim_fr = 240, anim_fk = 0, anim_tn = 0;
+static int anim_tn = 0;
 static int row_age[240];
 
 #define A_PALE 0xE7BC
@@ -388,25 +381,6 @@ static int dot_intensity(int age) {
   return 0;
 }
 
-/* Palette selon s : pâle, vert, menthe, bleu. */
-static eadk_color_t palette2(int s) {
-  if (s < 250) return lerp565(A_PALE, A_GREEN, s * 255 / 250);
-  if (s < 500) return lerp565(A_GREEN, A_TEAL, (s - 250) * 255 / 250);
-  if (s < 800) return lerp565(A_TEAL, A_BLUE, (s - 500) * 255 / 300);
-  return A_BLUE;
-}
-
-/* Couleur d'un pixel : le front monte, la couleur dépend de la profondeur et du temps. */
-static int anim_shift = 0;
-
-/* Palette selon s : pâle, vert, teal, bleu. */
-static eadk_color_t palette3(int s) {
-  if (s < 0) s = 0;
-  if (s < 250) return lerp565(A_GREEN, A_TEAL, s * 255 / 250);
-  if (s < 500) return lerp565(A_TEAL, A_BLUE, (s - 250) * 255 / 250);
-  return A_BLUE;
-}
-
 /* Couleur d'un pixel : la zone colorée commence au front, le bas est le plus avancé. */
 /* Fond de l'animation : table mesurée sur la vidéo originale (voir anim_bg.h). */
 static eadk_color_t anim_pixel(int x, int y) {
@@ -417,35 +391,12 @@ static eadk_color_t anim_pixel(int x, int y) {
   return (eadk_color_t)mix565((uint16_t)c, (uint16_t)fixed_bg(x, y), k);
 }
 
-/* Position du front : monte jusqu'à 150, s'arrête, puis redescend vers 200. */
-static int anim_front_at(uint32_t t) {
-  if (t < 350) return 240;
-  if (t < 1400) {
-    uint32_t p = (t - 350) * 1000 / 1050;
-    uint32_t q = 1000 - (1000 - p) * (1000 - p) / 1000;
-    return 240 - 112 * (int)q / 1000;
-  }
-  return 128;
-}
-
 static uint32_t row_sig[240];
 static uint32_t anim_last = 0;
-
-/* Signature d'une ligne : quatre échantillons de couleur suffisent pour détecter un changement. */
-static uint32_t sig_row(int y) {
-  uint32_t h = 2166136261u;
-  for (int k = 0; k < 4; k++) {
-    eadk_color_t c = anim_pixel(k * 80 + 40, y);
-    h = (h ^ c) * 16777619u;
-  }
-  return h;
-}
 
 static void anim_begin(uint32_t now) {
   anim_on = true;
   anim_t0 = now;
-  anim_fr = 240;
-  anim_fk = 0;
   anim_last = 0;
   for (int y = 0; y < 240; y++) row_sig[y] = 0xFFFFFFFFu;
 }
@@ -454,17 +405,12 @@ static void anim_frame(uint32_t now) {
   uint32_t t = now - anim_t0;
   if (t >= 4200) {
     anim_on = false;
-    splash_edge = -1;
+    bg_dirty = true;   /* repeint tout l'ecran en statique : plus de reliquat d'animation */
     return;
   }
   if (anim_last && now - anim_last < 60) return;
   anim_last = now;
   anim_tn = (int)t;
-  anim_fr = anim_front_at(t);
-  anim_shift = t > 900 ? (int)((t - 900) * 600 / 1600) : 0;
-  if (anim_shift > 800) anim_shift = 800;
-  anim_fk = t > 2300 ? (int)((t - 2300) * 255 / 1000) : 0;
-  if (anim_fk > 255) anim_fk = 255;
   for (int y = 0; y < 240; y++) {
     int tp = 100 + (240 - y) * 1000 / 144;
     row_age[y] = (int)t - tp;
@@ -472,7 +418,7 @@ static void anim_frame(uint32_t now) {
   /* Les bandes d'interface sont recomposées une fois par image, avec le fond animé
    * (zone_color). On ne peint à part que les lignes hors bandes : pas de scintillement. */
   for (int y = 0; y < 240; y++) {
-    bool in_band = (y >= 26 && y < 140) || (y >= 167 && y < 216) || (y >= 220);
+    bool in_band = (y >= 26);   /* 26..239 = bandes d'interface ; 0..25 = zone ticker */
     if (in_band) continue;
     uint32_t h = 2166136261u;
     for (int k = 0; k < 4; k++) h = (h ^ anim_pixel(k * 80, y)) * 16777619u;
@@ -632,30 +578,30 @@ static uint32_t think_dots_last = 0;
 
 /* Trois points qui se relèvent l'un après l'autre, à une place fixe sous la conversation. */
 static void draw_think_dots(uint32_t now) {
-  static const int DX[3] = {0, 5, 10};
+  static const int DX[3] = {0, 4, 8};
   int lift[3];
   for (int k = 0; k < 3; k++) {
     uint32_t ph = (now + (uint32_t)k * 300u) % 900u;
     lift[k] = ph < 450u ? (int)(ph * 3u / 450u) : (int)((900u - ph) * 3u / 450u);
   }
-  eadk_color_t row[28];
+  eadk_color_t row[14];
   for (int y = 116; y < 132; y++) {
-    for (int x = 0; x < 28; x++) {
-      int px = 12 + x;
+    for (int x = 0; x < 14; x++) {
+      int px = 2 + x;
       eadk_color_t c = zone_color(px, y);
       for (int k = 0; k < 3; k++) {
         int dy = 124 - lift[k];
-        if (px >= 16 + DX[k] && px < 19 + DX[k] && y >= dy && y < dy + 3) c = INK;
+        if (px >= 2 + DX[k] && px < 5 + DX[k] && y >= dy && y < dy + 3) c = INK;
       }
       row[x] = c;
     }
-    eadk_display_push_rect((eadk_rect_t){ 12, (uint16_t)y, 28, 1 }, row);
+    eadk_display_push_rect((eadk_rect_t){ 2, (uint16_t)y, 14, 1 }, row);
   }
 }
 
 static void draw_ticker(void) {
   sy0 = 0;
-  sh = 24;
+  sh = 26;
   sfill_zone();
   int len = (int)strlen(TICKER);
   int i0 = tk_x < 0 ? (-tk_x) / FNT_W - 1 : 0;
@@ -665,7 +611,7 @@ static void draw_ticker(void) {
     if (x >= 320) break;
     if (x > -FNT_W) sglyph(TICKER + (i % len), 1, x, 4, GREYTXT, BG_ZONE);
   }
-  sflush(0, 24);
+  sflush(0, 26);
 }
 
 static void sglyph(const char *s, int n, int x, int y, eadk_color_t fg, eadk_color_t bg) {
@@ -716,16 +662,6 @@ static void stext_centered(const char *s, int y) {
   }
 }
 
-static void stext_wrap(const char *s, int x, int y) {
-  char line[LINE_CHARS + 8];
-  int len = (int)strlen(s), pos = 0, row = 0;
-  while (pos < len && row < 3) {
-    pos = wrap_next(s, len, pos, line);
-    stext(line, x, y + row * 18, eadk_color_black, BG_ZONE);
-    row++;
-  }
-}
-
 static void logo_into_sbuf(int cx, int cy, int size) {
   int hpx = size * LOGO_H_PX / LOGO_W;
   int ox = cx - size / 2, oy = cy - hpx / 2;
@@ -746,34 +682,6 @@ static void logo_at(int cx, int cy, int size) {
       splbuf[y * size + x] = v ? LOGO_PAL[v] : zone_color(ox + x, oy + y);
     }
   eadk_display_push_rect((eadk_rect_t){ (uint16_t)ox, (uint16_t)oy, (uint16_t)size, (uint16_t)hpx }, splbuf);
-}
-
-static void draw_text_w(const char *s, int x, int y, int w, eadk_color_t fg, eadk_color_t bg) {
-  if (w <= 0 || x >= 320) return;
-  if (x + w > 320) w = 320 - x;
-  for (int r = 0; r < FNT_H; r++)
-    for (int c = 0; c < w; c++)
-      tbuf[r * w + c] = (bg == BG_ZONE) ? zone_color(x + c, y + r) : bg;
-  int col = 0;
-  while (*s && col * FNT_W < w) {
-    int n = u8len((unsigned char)*s);
-    const char *hex = glyph_lookup(s, n);
-    for (int r = 0; r < FNT_H; r++) {
-      int b = (hexnib(hex[2 * r]) << 4) | hexnib(hex[2 * r + 1]);
-      for (int c = 0; c < FNT_W; c++) {
-        int px = col * FNT_W + c;
-        if (px < w && (b & (0x80 >> c))) tbuf[r * w + px] = fg;
-      }
-    }
-    col++;
-    s += n;
-  }
-  eadk_display_push_rect((eadk_rect_t){ (uint16_t)x, (uint16_t)y, (uint16_t)w, FNT_H }, tbuf);
-}
-
-static void draw_text(const char *s, int x, int y, bool large, eadk_color_t fg, eadk_color_t bg) {
-  (void)large;
-  draw_text_w(s, x, y, 320 - x, fg, bg);
 }
 
 /* Zone d'en-tête : menu, V1.0.0, « Mettre à niveau », profil générique. */
@@ -941,7 +849,7 @@ static void draw_menu(void) {
   stext("Créer une branche dans une nouvelle", 16, 62, INK, menu_sel == 0 ? hl : eadk_color_white);
   stext("Exporter vers Docs", 16, 84, INK, menu_sel == 1 ? hl : eadk_color_white);
   stext("Voir les étapes du raisonnement", 16, 106, INK, menu_sel == 2 ? hl : eadk_color_white);
-  stext("Modèle 3.5 Flash-Lite High utilisé", 16, 126, GREYTXT, eadk_color_white);
+  stext("Moteur local v0.2.0 - EE : frappe", 16, 126, GREYTXT, eadk_color_white);
 }
 
 static void chat_draw(void) {
@@ -980,6 +888,7 @@ static void chat_draw(void) {
       }
     } else if (ch_kind[i] == 1) {
       int fade = (int)(now_c - reveal_word_t) * 255 / 250;
+      if (fade < 0) fade = 0;
       if (fade > 255) fade = 255;
       eadk_color_t fg = (revealing && i == ch_n - 1) ? mix565(GREYTXT, INK, fade) : INK;
       stext(ch_txt[i], 16, y, fg, BG_ZONE);
@@ -993,21 +902,20 @@ static void chat_draw(void) {
 /* Dessine un texte à partir de la colonne 4 : une ligne toutes les 36 lettres, pas de coupure. */
 static void pr_draw_wrapped(const char *s, int y0, eadk_color_t fg, bool typed) {
   const char *want = PR_LIST[pr_idx];
-  int col = 0, row = 0;
-  int i = 0;
+  const char *w = want;
+  int col = 0;
   const char *p = s;
-  while (*p) {
+  while (*p && col < 36) {
     int n = u8len((unsigned char)*p);
     eadk_color_t c = fg;
-    if (typed) c = (want[i] == *p) ? 0x07E0 : 0xF800;
-    if (col >= 36) {
-      col = 0;
-      row++;
+    if (typed) {
+      int wn = *w ? u8len((unsigned char)*w) : 0;
+      c = (wn == n && memcmp(p, w, (size_t)n) == 0) ? 0x07E0 : 0xF800;
+      if (*w) w += wn;
     }
-    sglyph(p, n, 4 + col * FNT_W, y0 + row * 18, c, BG_ZONE);
+    sglyph(p, n, 4 + col * FNT_W, y0, c, BG_ZONE);
     col++;
     p += n;
-    i++;
   }
 }
 
@@ -1025,7 +933,7 @@ static void pr_draw_centered(const char *s, int y, eadk_color_t fg) {
 
 static void chat_band(void) {
   comp_center(56, 40);
-  comp_center(96, 40);
+  comp_center(96, 44);
 }
 
 static void comp_center(int y0, int h) {
@@ -1033,9 +941,9 @@ static void comp_center(int y0, int h) {
   sh = h;
   sfill_zone();
   if (pr_on) {
-    pr_draw_centered("Tape la phrase, puis EXE :", 60, GREYTXT);
+    pr_draw_centered("Exercice de frappe - EE pour sortir", 60, GREYTXT);
     pr_draw_wrapped(PR_LIST[pr_idx], 78, GREYTXT, false);
-    pr_draw_wrapped(input, 78, INK, true);
+    pr_draw_wrapped(input, 96, INK, true);
     char sc[40] = "Reussies : ";
     char nb[12];
     int k = 0;
@@ -1072,7 +980,7 @@ static uint32_t last_ui = 99;
 static void comp_sug(void) {
   if (img_chip) return;
   sy0 = SUG_Y;
-  sh = SUG_H;
+  sh = SUG_H + 1;
   sfill_zone();
   if (popup_on) {
     sfill_rect(20, SUG_Y, 280, SUG_H, 0x8410);
@@ -1102,7 +1010,7 @@ static void comp_sug(void) {
       sx += w + 6;
     }
   }
-  sflush(SUG_Y, SUG_H);
+  sflush(SUG_Y, SUG_H + 1);
 }
 
 /* Barre de saisie : pilule blanche, « + », texte ou placeholder, micro, bouton rond. */
@@ -1189,11 +1097,14 @@ static bool need_redraw(uint32_t now) {
 
 static const int CORNER_INSET[16] = {12, 9, 7, 6, 5, 4, 3, 2, 2, 1, 1, 1, 0, 0, 0, 0};
 static void reason_text(const char *s, int x, int y, eadk_color_t fg) {
-  while (*s) {
+  int maxc = (320 - x) / FNT_W;     /* le texte ne doit pas deborder a droite */
+  int i = 0;
+  while (*s && i < maxc) {
     int n = u8len((unsigned char)*s);
     sglyph(s, n, x, y, fg, eadk_color_white);
     x += FNT_W;
     s += n;
+    i++;
   }
 }
 
@@ -1222,9 +1133,9 @@ static void reason_band(int top, int bot) {
   reason_text("Étapes du raisonnement", 62, 142, INK);
   ring(24, 166, INK);
   reason_text(l1, 40, 162, INK);
-  ring(24, 190, INK);
-  reason_text(l2, 40, 186, GREYTXT);
-  reason_text("Modèle 3.5 Flash-Lite High utilisé", 40, 214, GREYTXT);
+  ring(24, 194, INK);
+  reason_text(l2, 40, 190, GREYTXT);
+  reason_text("Moteur local Genumi v0.2.0 (hors ligne)", 40, 214, GREYTXT);
   sflush(top, sh);
 }
 
@@ -1350,8 +1261,7 @@ static void draw(uint32_t now) {
     comp_sug();
   }
 
-  uint32_t c = sig_str(2166136261u, reply);
-  c = sig_str(c, welcome);
+  uint32_t c = sig_str(2166136261u, welcome);
   c = sig_u(c, sent_in_session ? 1u : 0u);
   c = sig_u(c, asking_name ? 1u : 0u);
   c = sig_u(c, input_len > 0 ? 1u : 0u);
@@ -1379,7 +1289,8 @@ static void draw(uint32_t now) {
     char tmp[INPUT_MAX + 8];
     bool empty = input_len == 0;
     if (!empty) input_view(now, tmp);
-    comp_input(IN_Y - 1, IN_H + 3, tmp, empty, ph_text(k));
+    if (img_chip) comp_input(140, 80, tmp, empty, ph_text(k));
+    else comp_input(IN_Y - 1, IN_H + 7, tmp, empty, ph_text(k));
   }
 
   uint32_t b = (upper ? 1u : 0u) | (digits ? 2u : 0u);
@@ -1405,7 +1316,7 @@ static void pick_greeting(void) {
       if (user_name[0] == 0) continue;
       strcpy(welcome, "Bonjour, ");
       strcat(welcome, user_name);
-      strcat(welcome, ". Que puis-je faire pour vous aujourd’hui ?");
+      strcat(welcome, " ! Que puis-je faire ?");
       return;
     }
     if (k == 2) { strcpy(welcome, "Qu’allez-vous découvrir aujourd’hui ?"); return; }
@@ -1428,38 +1339,11 @@ static void draw_input_full(uint32_t now) {
   char tmp[INPUT_MAX + 8];
   bool empty = input_len == 0;
   if (!empty) input_view(now, tmp);
-  if (img_chip) comp_input(144, 74, tmp, empty, ph_text(ph_index(now)));
-  else comp_input(IN_Y - 1, IN_H + 3, tmp, empty, ph_text(ph_index(now)));
-}
-
-/* Repeint toutes les zones de l'interface, dans l'ordre (le dégradé suit splash_edge). */
-static void sheet_text(const char *s, int y, eadk_color_t fg, eadk_color_t bg) {
-  draw_text_w(s, 40, y, 272, fg, bg);
+  if (img_chip) comp_input(140, 80, tmp, empty, ph_text(ph_index(now)));
+  else comp_input(IN_Y - 1, IN_H + 7, tmp, empty, ph_text(ph_index(now)));
 }
 
 /* Panneau « + » : trois options, sans les trois carrés de l'écran. */
-
-static void rect_outline(int x, int y, int w, int h, eadk_color_t c) {
-  eadk_display_push_rect_uniform((eadk_rect_t){ (uint16_t)x, (uint16_t)y, (uint16_t)w, 1 }, c);
-  eadk_display_push_rect_uniform((eadk_rect_t){ (uint16_t)x, (uint16_t)(y + h - 1), (uint16_t)w, 1 }, c);
-  eadk_display_push_rect_uniform((eadk_rect_t){ (uint16_t)x, (uint16_t)y, 1, (uint16_t)h }, c);
-  eadk_display_push_rect_uniform((eadk_rect_t){ (uint16_t)(x + w - 1), (uint16_t)y, 1, (uint16_t)h }, c);
-}
-
-static void sheet_icon(int kind, int x, int y, eadk_color_t c) {
-  if (kind == 0) {
-    rect_outline(x, y + 2, 14, 11, c);
-    eadk_display_push_rect_uniform((eadk_rect_t){ (uint16_t)(x + 3), (uint16_t)(y + 8), 4, 3 }, c);
-    eadk_display_push_rect_uniform((eadk_rect_t){ (uint16_t)(x + 7), (uint16_t)(y + 6), 3, 5 }, c);
-  } else if (kind == 1) {
-    rect_outline(x, y + 1, 13, 13, c);
-    eadk_display_push_rect_uniform((eadk_rect_t){ (uint16_t)(x + 3), (uint16_t)(y + 10), 7, 1 }, c);
-    eadk_display_push_rect_uniform((eadk_rect_t){ (uint16_t)(x + 6), (uint16_t)(y + 4), 1, 6 }, c);
-  } else {
-    rect_outline(x, y + 2, 14, 11, c);
-    eadk_display_push_rect_uniform((eadk_rect_t){ (uint16_t)(x + 6), (uint16_t)(y + 2), 1, 11 }, c);
-  }
-}
 
 /* Panneau « + » : monte depuis le bas, coins arrondis en haut, trait noir court. */
 static void s_outline(int x, int y, int w, int h, eadk_color_t c) {
@@ -1547,33 +1431,26 @@ static void draw_overlays(uint32_t now, bool center) {
   if (plus_on) draw_sheet(112);
 }
 
-static void finish_intro(uint32_t now) {
-  splash_edge = -1;
-  bg_dirty = false;
-  paint_bg();
-  draw_overlays(now, true);
-  help_drawn = true;
-  bot_drawn = true;
-  top_sig = sug_sig = in_sig = 0xFFFFFFFFu;
-  bot_sig = (upper ? 1u : 0u) | (digits ? 2u : 0u);
-}
-
-/* Texte de bienvenue au centre, directement sur l'écran (pendant l'animation). */
-static void screen_welcome(int y) {
-  char line[LINE_CHARS + 8];
-  int len = (int)strlen(welcome), pos = 0, row = 0;
-  while (pos < len && row < 2) {
-    pos = wrap_next(welcome, len, pos, line);
-    int x = (320 - u8_count(line) * FNT_W) / 2;
-    draw_text_w(line, x, y + row * 18, 320 - x, eadk_color_black, BG_ZONE);
-    row++;
-  }
-}
-
 /* Premier lancement : interface tout de suite, l'étoile grossit au centre. */
 static void screen_line(const char *s, int y) {
+  static eadk_color_t gb[FNT_W * FNT_H];   /* 256 octets, un glyphe a la fois */
   int x = (320 - u8_count(s) * FNT_W) / 2;
-  draw_text_w(s, x, y, 320 - x, eadk_color_black, BG_ZONE);
+  const char *p = s;
+  while (*p) {
+    int n = u8len((unsigned char)*p);
+    const char *hex = glyph_lookup(p, n);
+    for (int r = 0; r < FNT_H; r++) {
+      int b = (hexnib(hex[2 * r]) << 4) | hexnib(hex[2 * r + 1]);
+      for (int c = 0; c < FNT_W; c++) {
+        int px = x + c;
+        gb[r * FNT_W + c] = (b & (0x80 >> c)) ? eadk_color_black
+                          : (px >= 0 && px < 320 ? zone_color(px, y + r) : eadk_color_white);
+      }
+    }
+    eadk_display_push_rect((eadk_rect_t){ (uint16_t)(x < 0 ? 0 : x), (uint16_t)y, FNT_W, FNT_H }, gb);
+    x += FNT_W;
+    p += n;
+  }
 }
 
 static void redraw_center_first(void) {
@@ -1635,8 +1512,16 @@ static void new_conversation(void) {
   ph_done = false;
   ph_start = (uint32_t)eadk_timing_millis();
   plus_on = false;
+  plus_closing = false;
+  sheet_drawn = false;
   img_chip = false;
   art_mode = false;
+  pr_on = false;
+  popup_on = false;
+  pr_msg[0] = 0;
+  pr_idx = 0; pr_ok = 0; pr_tot = 0;
+  sugg_off = 0;
+  last_before[0] = 0;
   engine_reset();
   input_clear();
   sugg_active = false;
@@ -1645,7 +1530,6 @@ static void new_conversation(void) {
   help_drawn = false;
   sheet_drawn = false;
   wash_active = false;
-  wash_k = 0;
   for (int y = 0; y < 240; y++) {
     for (int x = 0; x < 320; x++) rowbuf[x] = zone_color(x, y);
     eadk_display_push_rect((eadk_rect_t){ 0, (uint16_t)y, 320, 1 }, rowbuf);
@@ -1679,7 +1563,6 @@ int main(int argc, char *argv[]) {
   if (rec_load(NAME_FILE, user_name, sizeof user_name) <= 0 || user_name[0] == 0) {
     user_name[0] = 0;
     asking_name = true;
-    strcpy(reply, "Bonjour ! Comment t’appelles-tu ?");
     strcpy(welcome, "Comment t’appelles-tu ?");
   } else {
     pick_greeting();
@@ -1731,8 +1614,8 @@ int main(int argc, char *argv[]) {
         plus_t0 = now;
       }
     } else if (popup_on) {
-      if (f_right) popup_sel = (popup_sel + 1) % popup_n;
-      if (f_left) popup_sel = (popup_sel + popup_n - 1) % popup_n;
+      if (f_right && popup_n > 0) popup_sel = (popup_sel + 1) % popup_n;
+      if (f_left && popup_n > 0) popup_sel = (popup_sel + popup_n - 1) % popup_n;
       if (PRESSED(s, prev, eadk_key_ok)) {
         int n;
         const char *g = u8_at(popup_opts, popup_sel, &n);
@@ -1760,7 +1643,7 @@ int main(int argc, char *argv[]) {
           char c = digits ? k->digit : (upper ? k->upper : k->letter);
           if (c) input_insert(&c, 1);
           press_ms[i] = now;
-          armed[i] = !digits && k->acc_lower[1] != 0;
+          armed[i] = !digits && (u8_count(k->acc_lower) >= 2 || u8_count(k->acc_upper) >= 2);
         } else if (!down) {
           armed[i] = false;
         } else if (armed[i] && now - press_ms[i] >= LONG_PRESS_MS) {
@@ -1821,17 +1704,21 @@ int main(int argc, char *argv[]) {
       } else if (PRESSED(s, prev, eadk_key_exe)) {
         submit();
       }
-      if (!pr_on && input_len == 0 && PRESSED(s, prev, PR_KEY) && !plus_on && !menu_on && !reason_on && !popup_on) {
-        pr_on = true;
-        pr_idx = (int)((now / 1000u) % PR_COUNT);
-        pr_msg[0] = 0;
-        pr_ok = 0;
-        pr_tot = 0;
-      }
-      if (pr_on && PRESSED(s, prev, PR_KEY)) {
-        pr_on = false;
-        input_clear();
-        bg_dirty = true;
+      if (!plus_on && !menu_on && !reason_on && !popup_on && PRESSED(s, prev, PR_KEY)) {
+        if (!pr_on) {
+          if (input_len == 0) {
+            pr_on = true;
+            pr_idx = (int)((now / 1000u) % PR_COUNT);
+            pr_msg[0] = 0;
+            pr_ok = 0;
+            pr_tot = 0;
+            bg_dirty = true;
+          }
+        } else {
+          pr_on = false;
+          input_clear();
+          bg_dirty = true;
+        }
       }
       if (pr_on && input_len == 0 && PRESSED(s, prev, eadk_key_back)) {
         pr_on = false;
@@ -1930,9 +1817,9 @@ int main(int argc, char *argv[]) {
         tk_on = want;
         if (!tk_on) {
           sy0 = 0;
-          sh = 24;
+          sh = 26;
           sfill_zone();
-          sflush(0, 24);
+          sflush(0, 26);
         } else {
           tk_x = 320;
           tk_last = 0;
@@ -1947,9 +1834,8 @@ int main(int argc, char *argv[]) {
       }
     }
     prev = s;
-    bool woke = !anim_on && (now - last_frame) > 300;
+    bool woke = !anim_on && (now - last_frame) > 1200;
     if (woke) {
-      last_sig = 0xFFFFFFFFu;
       eadk_display_push_rect_uniform(eadk_screen_rect, eadk_color_white);
       top_sig = sug_sig = in_sig = 0xFFFFFFFFu;
       help_drawn = false; bg_dirty = true;
@@ -1963,18 +1849,17 @@ int main(int argc, char *argv[]) {
       int wash_end = 4000;
       if (wash_t >= wash_end) {
         wash_active = false;
-        wash_k = 0;
         bg_dirty = true;
       } else {
-        wash_k = 255;
         if (now - wash_last >= 250) {
           wash_last = now;
           chat_band();
           comp_header();
           comp_sug();
+          draw_input_full(now);
           comp_bottom();
           for (int y = 0; y < 240; y++) {
-            if ((y < 56 && sent_in_session) || (y >= 26 && y < 166) || (y >= 167 && y < 216) || (y >= 220)) continue;
+            if ((y < 56 && sent_in_session) || y >= 26) continue;
             for (int x = 0; x < 320; x++) rowbuf[x] = zone_color(x, y);
             eadk_display_push_rect((eadk_rect_t){ 0, (uint16_t)y, 320, 1 }, rowbuf);
           }
