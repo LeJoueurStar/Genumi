@@ -47,7 +47,6 @@ static const KeyDef KEYS[] = {
   { eadk_key_minus,             ' ', ' ', '-', " @#%&*+/=<>^~$€°²³√π≤≥≈∞_|\\[]{}", "" },
   { eadk_key_zero,              '?', '?', '0', "", "" },
   { eadk_key_dot,               '.', '!', '.', ".,;:!?'\"()-…", "" },
-  { eadk_key_ee,                '\'', '"', 0,  "", "" },
   { eadk_key_ans,               ',', ';', ',', "", "" },
 };
 #define KEY_COUNT (sizeof(KEYS) / sizeof(KEYS[0]))

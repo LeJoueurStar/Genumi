@@ -1,0 +1,85 @@
+STI2D c'est quoi ?|La filière STI2D (Sciences et Technologies de l'Industrie et du Développement Durable) forme aux produits, à l'énergie et aux systèmes numériques, avec une forte place à l'éco-conception.
+Quelles sont les spécialités de STI2D ?|I2D innovation durable, ITEC ingénierie mécanique, AC architecture et construction, EE énergie et environnement, SIN systèmes d'information et numériques.
+I2D signifie ?|Innovation et Développement Durable : éco-conception, cycle de vie du produit, choix de matériaux, analyse de cycle de vie simplifiée.
+ITEC signifie ?|Ingénierie, Technologie, Éco-conception et Culture mécanique : chaîne d'énergie, liaisons mécaniques, matériaux, CAO/FAO, efforts et déformations.
+AC signifie ?|Architecture et Construction : structure porteuse, fondations, enveloppe du bâtiment, matériaux (béton, bois, acier), thermique du bâtiment, plans et lecture de plan.
+EE signifie ?|Énergie et Environnement : production, transport, stockage, conversion d'énergie, énergies renouvelables, rendement, maison basse consommation.
+SIN signifie ?|Systèmes d'Information et Numériques : chaîne d'information, capteurs/actionneurs, traitement du signal, programmation (Arduino/NumWorks), réseaux et protocoles, PWM.
+Chaîne d'énergie en STI2D ?|Alimenter, distribuer, convertir, transmettre, agir : on suit l'énergie et on calcule les rendements à chaque étage.
+Chaîne d'information en SIN ?|Acquérir (capteur), traiter (programme), communiquer (réseau), restituer (affichage/actionneur).
+MRU en physique ?|Mouvement Rectiligne Uniforme : vitesse constante, v=d/t, trajectoire droite, accélération nulle.
+MRUV en physique ?|Mouvement Rectiligne Uniformément Varié : accélération constante, v=a*t+v0, d=1/2*a*t^2+v0*t+d0.
+Deuxième loi de Newton ?|Somme des forces = m*a, en newtons ; le poids P=m*g vaut environ 10*m en N sur Terre.
+Travail d'une force ?|W=F*d*cos(alpha) en joules ; une force perpendiculaire au déplacement ne travaille pas.
+Énergie cinétique ?|Ec=1/2*m*v^2 en joules.
+Énergie potentielle de pesanteur ?|Epp=m*g*h en joules, à une constante près.
+Puissance ?|P=W/t ou P=E/t, en watts ; 1 W = 1 J/s.
+Rendement ?|rendement = énergie utile / énergie fournie, souvent en %.
+Loi d'Ohm ?|U=R*I avec U en volts, R en ohms, I en ampères.
+Puissance électrique ?|P=U*I en watts ; énergie E=P*t, souvent en Wh ou kWh (1 kWh=3,6 MJ).
+Résistances en série ?|Réqu=R1+R2+... .
+Résistances en parallèle ?|1/Réqu=1/R1+1/R2+... ; pour deux résistances R=(R1*R2)/(R1+R2).
+Diviseur de tension ?|U2=U*R2/(R1+R2).
+Période et fréquence ?|T=1/f, f en hertz, T en secondes.
+Longueur d'onde ?|lambda=v/f ou lambda=c/f pour la lumière, c environ 3,00*10^8 m/s.
+Onde sonore ?|Son audible environ 20 Hz à 20 kHz, vitesse dans l'air environ 340 m/s.
+n=m/M en chimie ?|Quantité de matière n en mol, masse m en g, masse molaire M en g/mol : n=m/M.
+Concentration molaire ?|C=n/V en mol/L.
+pH ?|pH=-log[H3O+] ; acide pH<7, neutre pH=7, basique pH>7.
+Équation bilan à équilibrer ?|Conserver les atomes et les charges : même nombre de chaque atome des deux côtés.
+Tableau d'avancement simple ?|x final se lit sur la ligne réactif limitant ; n_final=n_initial-x_max*coeff.
+Dérivée de x^n ?|(x^n)' = n*x^(n-1).
+Dérivée de u^n ?|(u^n)' = n*u^(n-1)*u'.
+Dérivée de k*u ?|(k*u)' = k*u'.
+Dérivée de u+v ?|(u+v)' = u'+v'.
+Tangente en a ?|y=f'(a)*(x-a)+f(a).
+Signe de f' et variations ?|f' positive => f croissante ; f' négative => f décroissante.
+Suite arithmétique ?|u(n+1)=u(n)+r, u(n)=u0+n*r, somme S=(n+1)*(u0+un)/2.
+Suite géométrique ?|u(n+1)=q*u(n), u(n)=u0*q^n, somme S=u0*(1-q^(n+1))/(1-q).
+Probabilité conditionnelle ?|P_A(B)=P(A et B)/P(A) si P(A)>0.
+Probabilité union ?|P(A ou B)=P(A)+P(B)-P(A et B).
+Événements incompatibles ?|A et B impossibles : P(A ou B)=P(A)+P(B).
+Loi binomiale coefficient ?|C(n,k)=n!/(k!*(n-k)!).
+Espérance loi binomiale ?|E(X)=n*p pour X~B(n,p).
+Écart-type loi binomiale ?|sigma=racine(n*p*(1-p)).
+Nombre complexe forme algébrique ?|z=x+i*y, avec i^2=-1.
+Module de z ?||z|=racine(x^2+y^2).
+Argument de z ?|angle theta tel que x=|z|cos(theta), y=|z|sin(theta).
+Forme exponentielle ?|z=|z|*e^(i*theta).
+Éco-conception ?|Concevoir en réduisant l'impact environnemental sur tout le cycle de vie : matières, fabrication, usage, fin de vie.
+Analyse de cycle de vie ?|Inventaire des entrants/sortants à chaque étape du cycle de vie pour évaluer les impacts.
+Empreinte carbone simplifiée ?|Somme des émissions de CO2 équivalentes liées à un produit ou une activité, en kg CO2e.
+Matériau biosourcé ?|Matériau issu de la biomasse, ex. bois, lin, chanvre, amidon.
+Béton ?|Mélange ciment, eau, granulats, parfois adjuvants ; résistant en compression, faible en traction.
+Bois en construction ?|Matériau renouvelable, bon isolant, résistant en traction/compression selon le fil.
+Acier ?|Alliage fer-carbone, très résistant en traction, recyclable, mais production émettrice de CO2.
+Isolant thermique ?|Matériau à forte résistance thermique R=e/lambda, en m2.K/W.
+Coefficient U d'une paroi ?|U=1/R en W/(m2.K) : plus U est faible, mieux la paroi isole.
+Pont thermique ?|Zone de la paroi où la résistance thermique est plus faible, source de déperditions.
+Énergie primaire / finale ?|Primaire = ressource naturelle ; finale = énergie livrée à l'utilisateur après pertes.
+COP d'une pompe à chaleur ?|COP=énergie thermique restituée/énergie électrique consommée, souvent 3 à 5.
+Rendement d'un panneau solaire ?|rendement=puissance électrique produite/puissance lumineuse reçue.
+Stockage d'électricité ?|Batteries, hydrogène, STEP (pompage-turbinage), volants d'inertie.
+Réseau électrique ?|Ensemble lignes/transformateurs reliant producteurs et consommateurs ; fréquence 50 Hz en Europe.
+ maison passive ?|Bâtiment très basse consommation grâce à isolation, étanchéité à l'air, ventilation double flux et apports solaires.
+Capteur en SIN ?|Dispositif transformant une grandeur physique en signal électrique, ex. température, lumière, distance.
+Actionneur ?|Dispositif convertissant un signal en action mécanique, ex. moteur, LED, relais, servomoteur.
+CAN ?|Convertisseur Analogique Numérique : transforme une tension analogique en valeur numérique.
+PWM ?|Modulation de Largeur d'Impulsion : fait varier la puissance moyenne perçue en hachant le signal.
+Protocole I2C ?|Bus série à 2 fils (SDA, SCL) entre microcontrôleur et capteurs.
+Protocole UART ?|Liaison série asynchrone TX/RX entre deux circuits.
+Adresse IP ?|Identifiant numérique d'un appareil sur un réseau, ex. 192.168.1.10.
+Masque de sous-réseau ?|Définit la partie réseau et la partie machine d'une adresse IP, ex. 255.255.255.0.
+Serveur web embarqué ?|Petit serveur HTTP sur microcontrôleur renvoyant une page HTML à une requête.
+Capteur de température LM35 ?|Donne 10 mV/°C : température = tension(mV)/10.
+Ultrason HC-SR04 ?|Mesure la distance par écho d'ultrasons : distance=durée*340/2.
+Moteur pas à pas ?|Moteur dont on contrôle la rotation par pas, utile en positionnement précis.
+Liaison pivot ?|Rotation autour d'un axe, ex. roue sur essieu.
+Liaison glissière ?|Translation suivant une direction.
+Liaison encastrement ?|Aucun mouvement relatif entre les pièces.
+Effort normal N et tranchant T ?|N perpendiculaire à la section, T tangentiel ; le moment fléchissant M courbe la poutre.
+Moment d'une force ?|M=F*d en N.m, d bras de levier perpendiculaire.
+CAO ?|Conception Assistée par Ordinateur : modélisation 3D d'une pièce.
+FAO ?|Fabrication Assistée par Ordinateur : génération du programme machine à partir de la CAO.
+Impression 3D FDM ?|Dépôt de filament fondu couche par couche.
+Engrenage rapport de transmission ?|r=N_sortie/N_entrée=Z_entrée/Z_sortie ; couple*C_sortie=C_entrée*r.
