@@ -846,10 +846,10 @@ static void draw_menu(void) {
   if (menu_sel == 0) sfill_rect(9, 58, 302, 22, hl);
   if (menu_sel == 1) sfill_rect(9, 80, 302, 22, hl);
   if (menu_sel == 2) sfill_rect(9, 102, 302, 22, hl);
-  stext("Créer une branche dans une nouvelle", 16, 62, INK, menu_sel == 0 ? hl : eadk_color_white);
-  stext("Exporter vers Docs", 16, 84, INK, menu_sel == 1 ? hl : eadk_color_white);
-  stext("Voir les étapes du raisonnement", 16, 106, INK, menu_sel == 2 ? hl : eadk_color_white);
-  stext("Moteur local v0.2.0 - EE : frappe", 16, 126, GREYTXT, eadk_color_white);
+  stext("Créer une branche dans une nouvelle", 16, 60, INK, menu_sel == 0 ? hl : eadk_color_white);
+  stext("Exporter vers Docs", 16, 82, INK, menu_sel == 1 ? hl : eadk_color_white);
+  stext("Voir les étapes du raisonnement", 16, 104, INK, menu_sel == 2 ? hl : eadk_color_white);
+  stext("Moteur local v0.2.0 - EE : frappe", 16, 124, GREYTXT, eadk_color_white);
 }
 
 static void chat_draw(void) {
@@ -965,6 +965,7 @@ static void comp_center(int y0, int h) {
       logo_into_sbuf(160, 84, 26);
       stext_centered(welcome, 104);
     }
+    if (menu_on) draw_menu();   /* le menu reste visible avant le premier message */
   }
   sflush(y0, h);
   if (thinking && !anim_on) draw_think_dots(now_c);
@@ -1135,11 +1136,14 @@ static void reason_band(int top, int bot) {
   reason_text(l1, 40, 162, INK);
   ring(24, 194, INK);
   reason_text(l2, 40, 190, GREYTXT);
-  reason_text("Moteur local Genumi v0.2.0 (hors ligne)", 40, 214, GREYTXT);
+  reason_text("Moteur local Genumi v0.2.0", 40, 214, GREYTXT);
   sflush(top, sh);
 }
 
 static void draw_reason(void) {
+  /* le menu pouvait rester affiche au-dessus du panneau : on repeint la zone
+   * entiere (56..239) avant de poser le panneau */
+  for (int y = 56; y < 128; y++) paint_row(y);
   reason_band(128, 192);
   reason_band(192, 240);
 }
